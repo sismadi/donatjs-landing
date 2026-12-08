@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>Template Aplikasi DonatJS</title>
+<meta name="description" content="127 template aplikasi web siap pakai tanpa server: kasir, antrean, laundry, perpustakaan, klinik, sekolah, desa. Coba demo gratis, bayar sekali mulai Rp399.000.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="application-name" content="DonatJS">
+<meta name="theme-color" content="#064789">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="DonatJS">
+<meta property="og:title" content="Template Aplikasi Web DonatJS: 127 Aplikasi Siap Pakai">
+<meta property="og:description" content="127 template aplikasi web siap pakai tanpa server: kasir, antrean, laundry, perpustakaan, klinik, sekolah, desa. Coba demo gratis, bayar sekali mulai Rp399.000.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Template Aplikasi Web DonatJS: 127 Aplikasi Siap Pakai">
+<meta name="twitter:description" content="127 template aplikasi web siap pakai tanpa server: kasir, antrean, laundry, perpustakaan, klinik, sekolah, desa. Coba demo gratis, bayar sekali mulai Rp399.000.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20'%3E%3Cpath fill='%23064789' d='M12 10C7 5 4 14 12 17 20 14 17 5 12 10M12 22A8 8 0 0112 2 8 8 0 0112 22Z'/%3E%3C/svg%3E">
+
+<!-- Gaya: pustaka dulu; landing.css terakhir (setelah style.css) -->
+<link rel="stylesheet" href="https://kit.donat.id/svg/svg.css?v=2026-12-08c">
+<link rel="stylesheet" href="https://kit.donat.id/donat/donat.css?v=2026-12-08c">
+<link rel="stylesheet" href="https://kit.donat.id/style.css?v=2026-12-08c">
+<link rel="stylesheet" href="https://kit.donat.id/landing.css?v=2026-12-08c">
+</head>
+<body>
+
+<div id="modal" class="hide depan"></div>
+<div id="bawah" class="toast hide">info</div>
+
+<div id="panel-container"></div>
+<div id="main" class="main">
+<div id="header" class="header"></div>
+<main><div id="content" class="content"><noscript><p>Aktifkan JavaScript untuk melihat katalog. Demo: <a href="https://app.donat.id/">app.donat.id</a></p></noscript></div></main>
+<div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div>
+</div>
+
+<!-- Kerangka DonatJS dan komponen bersama dari kit -->
+<script src="https://kit.donat.id/donat/donat.js?v=2026-12-08c" defer></script>
+<!-- Data aplikasi: landing.data.js = tabel katalog; config.js = identitas dan isi halaman -->
+<script src="https://kit.donat.id/dataset.js?v=2026-12-08c" defer></script>
+<script src="landing.data.js?v=2026-12-08c" defer></script>
+<script src="config.js?v=2026-12-08c" defer></script>
+<script src="https://kit.donat.id/svg/svg.data.js?v=2026-12-08c" defer></script>
+<!-- Router dan ikon -->
+<script src="https://kit.donat.id/script.js?v=2026-12-08c" defer></script>
+<script src="https://kit.donat.id/svg/svg.js?v=2026-12-08c" defer></script>
+<!-- Komponen bersama, lalu modul halaman (urutan penting: app.js sebelum landing.js) -->
+<script src="https://kit.donat.id/app.js?v=2026-12-08c" defer></script>
+<script src="https://kit.donat.id/landing.js?v=2026-12-08c" defer></script>
+</body>
+</html>
