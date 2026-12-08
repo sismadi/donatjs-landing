@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratinjau Template Landing DonatJS</title>
+<style>
+:root{--bg:#f6f7f9;--pn:#fff;--tx:#1b2330;--mu:#677084;--ln:#d9dde5;--ac:#064789;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#12161d;--pn:#1b212b;--tx:#e8ecf3;--mu:#98a2b5;--ln:#2d3646;--ac:#6aa9ec}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);display:grid;grid-template-columns:310px 1fr}
+aside{background:var(--pn);border-right:1px solid var(--ln);padding:14px;overflow:auto;height:100vh}
+h1{font-size:16px;margin:0 0 2px}
+.sub{color:var(--mu);font-size:12px;margin:0 0 12px}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+select,input,button{width:100%;font:inherit;padding:7px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx)}
+button{cursor:pointer;background:var(--pn)}
+button:hover{border-color:var(--ac)}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.btns{margin-top:12px;display:grid;gap:6px}
+#info{font-size:12px;color:var(--mu);margin-top:10px}
+main{display:flex;flex-direction:column;min-width:0;height:100vh}
+#bar{padding:8px 12px;border-bottom:1px solid var(--ln);background:var(--pn);display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
+#bar button{width:auto;padding:4px 10px}
+#stage{flex:1;display:flex;justify-content:center;background:var(--bg);overflow:auto;padding:0}
+iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition:width .2s}
+@media(max-width:800px){body{grid-template-columns:1fr}aside{height:auto;border:0}main{height:90vh}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Pratinjau template landing</h1>
+  <p class="sub">Satu halaman untuk semua niche. Ubah pilihan, hasilnya langsung tampil.</p>
+
+  <label for="cari">Niche (<span id="jml">0</span>)</label>
+  <input id="cari" placeholder="Cari niche, misalnya kasir atau klinik">
+  <select id="niche" size="1" style="margin-top:6px"></select>
+
+  <label for="brand">Nama merek</label>
+  <input id="brand" placeholder="Bawaan: nama niche">
+
+  <label for="harga">Harga paket dasar (Rp)</label>
+  <input id="harga" type="number" value="399000" step="1000" min="0">
+
+  <div class="row">
+    <div><label for="palet">Palet</label><select id="palet"></select></div>
+    <div><label for="font">Font</label><select id="font"></select></div>
+  </div>
+  <div class="row3">
+    <div><label for="sudut">Sudut</label><select id="sudut"></select></div>
+    <div><label for="kartu">Kartu</label><select id="kartu"></select></div>
+    <div><label for="hero">Hero</label><select id="hero"></select></div>
+  </div>
+
+  <div class="row">
+    <div><label for="gmode">Parallax</label><select id="gmode"></select></div>
+    <div><label for="kuat">Kekuatan <span id="kuatv"></span></label><input id="kuat" type="range" min="0.05" max="1" step="0.05" value="0.3"></div>
+  </div>
+  <div class="row">
+    <div><label for="ipaket">Paket ikon</label><select id="ipaket"></select></div>
+    <div id="ikonw"><label for="ikon">Ikon tunggal</label><select id="ikon"></select></div>
+  </div>
+  <div class="row3">
+    <div><label for="ipos">Posisi</label><select id="ipos"></select></div>
+    <div><label for="ianim">Animasi</label><select id="ianim"></select></div>
+    <div><label for="opa">Opasitas <span id="opav"></span></label><input id="opa" type="range" min="0.05" max="0.6" step="0.05" value="0.12"></div>
+  </div>
+  <label for="foto">Foto hero (URL https, hanya layout Hero = foto)</label>
+  <input id="foto" placeholder="https://contoh.com/foto.jpg">
+  <input id="berkasfoto" type="file" accept="image/*" style="margin-top:6px">
+  <div class="row">
+    <div><label for="tinggi">Tinggi slide (px, tetap)</label><input id="tinggi" type="number" placeholder="560" min="200" step="20"></div>
+    <div><label for="gelap">Gelap foto <span id="gelapv"></span></label><input id="gelap" type="range" min="0" max="1" step="0.05" value="0.88"></div>
+  </div>
+
+  <div class="btns">
+    <button id="acak">Acak kombinasi</button>
+    <button id="salin">Salin tema (JSON)</button>
+    <button id="dlcfg">Unduh config.js</button>
+    <button id="dldat">Unduh data.js</button>
+  </div>
+  <div id="info"></div>
+  <input type="file" id="berkas" accept=".js" style="display:none;margin-top:8px">
+</aside>
+
+<main>
+  <div id="bar">
+    <span>Lebar:</span>
+    <button data-w="100%" class="on">Desktop</button>
+    <button data-w="768px">Tablet</button>
+    <button data-w="390px">Ponsel 390</button>
+    <span id="kombi" style="margin-left:auto"></span>
+  </div>
+  <div id="stage"><iframe id="pv" title="Pratinjau"></iframe></div>
+</main>
+
+<script>
+/* ---- Aturan kurasi: sama dengan generate.js ---- */
+const VER='2026-12-08f', KIT='https://kit.donat.id/';
+const PALET={emas:'Emas',batu:'Batu',hutan:'Hutan',laut:'Laut',senja:'Senja'};
+const PCOL={emas:'#b8862b',batu:'#5b6770',hutan:'#2f6b4f',laut:'#1f6f9f',senja:'#c2501f'};
+const FONT={emas:['serif','sans'],batu:['sans','mono'],hutan:['sans','serif'],laut:['sans','mono','serif'],senja:['serif','sans']};
+const SUDUT=['tajam','bulat'], KARTU=['datar','garis','bayangan'], HERO=['split','foto'];
+const GERAK={datar:{hero:'geser',latar:'geser',teks:'geser'},garis:{kartu:'angkat'},bayangan:{latar:'geser',kartu:'angkat'}};
+
+/* ---- Pola per kelompok: status alur dan ikon ---- */
+const G={
+ 'Usaha & Perdagangan':{st:['Baru','Diproses','Selesai'],ik:'cart'},
+ 'Booking & Reservasi':{st:['Dipesan','Berjalan','Selesai'],ik:'calendar'},
+ 'Pendidikan & Riset':{st:['Terdaftar','Berjalan','Lulus'],ik:'edu'},
+ 'Keuangan & Pembayaran':{st:['Diajukan','Disetujui','Lunas'],ik:'koin'},
+ 'Kantor & Layanan Publik':{st:['Masuk','Diproses','Selesai'],ik:'bank'},
+ 'Kesehatan, Sosial & SDM':{st:['Terdaftar','Ditangani','Selesai'],ik:'person'},
+ 'Aset, Lapangan & Lingkungan':{st:['Direncanakan','Berjalan','Selesai'],ik:'geo'},
+ 'Konten & Komunikasi':{st:['Draf','Review','Terbit'],ik:'envelope'},
+ 'Acara & Survei':{st:['Dibuka','Berlangsung','Ditutup'],ik:'bar'},
+ 'Harian & Produktivitas':{st:['Baru','Dikerjakan','Selesai'],ik:'check'},
+ 'Teknologi & Data':{st:['Dilaporkan','Ditangani','Selesai'],ik:'code'}
+};
+/* ---- Paket ikon: nama ikon diambil dari yang sudah dipakai config.js (svg.js kit) ---- */
+const IKP={otomatis:'Otomatis (per kelompok)',donat:'Donat (seragam)',bisnis:'Bisnis',teknis:'Teknis',tunggal:'Satu ikon pilihan'};
+const PK={
+ otomatis:g=>({ik:g,f:['database','printer','download'],a:['database','check','lock','mobile'],h:['card',g,'code']}),
+ donat:()=>({ik:'donat',f:['donat','donat','donat'],a:['donat','donat','donat','donat'],h:['donat','donat','donat']}),
+ bisnis:()=>({ik:'cart',f:['chart','card','bank'],a:['chart','koin','bank','person'],h:['koin','cart','bank']}),
+ teknis:()=>({ik:'code',f:['code','database','file'],a:['code','database','lock','mobile'],h:['file','code','database']}),
+ tunggal:()=>{const x=S.ikon;return {ik:x,f:[x,x,x],a:[x,x,x,x],h:[x,x,x]}}
+};
+const IKON_PILIH=['donat','cart','calendar','edu','koin','bank','person','geo','envelope','bar','check','code','database','printer','download','file','chart','lock','mobile','card'];
+const IPOS={auto:'Otomatis',kb:'Kanan bawah',ka:'Kanan atas',ki:'Kiri atas'};
+const IANIM={'':'Tanpa',spin:'Putar',float:'Melayang',pulse:'Denyut'};
+const GD={st:['Baru','Diproses','Selesai'],ik:'database'};
+const NAMA=['Budi','Siti','Rahmat','Dewi','Agus','Maya'];
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+
+/* ---- Sumber 127 niche: landing.data.js yang sudah ada di proyek ---- */
+window._T=(h,r)=>{const k=h.split('|');return r.map(a=>Object.fromEntries(k.map((x,i)=>[x,a[i]])))};
+let rows=[
+ {slug:'reservasi-hotel',nama:'Reservasi Hotel',kelompok:'Booking & Reservasi',deskripsi:'Kamar, tamu, reservasi per malam, check-in dan check-out.'},
+ {slug:'reservasi-restoran',nama:'Reservasi Restoran',kelompok:'Booking & Reservasi',deskripsi:'Meja, tamu, reservasi per orang dengan deposit, dan kehadiran.'},
+ {slug:'transportasi-publik',nama:'Transportasi Publik',kelompok:'Booking & Reservasi',deskripsi:'Rute, penumpang, dan tiket per kursi.'}
+];
+/* gabungkan tabel profil (status, ikon, modul per slug) ke baris katalog; tanpa profil = bawaan kelompok */
+function gabung(){
+  const p={};(dataset.profil||[]).forEach(x=>p[x.slug]=x);
+  return dataset.aplikasi.map(r=>{const x=p[r.slug]||{};return Object.assign({},r,x.status?{status:x.status}:{},x.ikon?{ikon:x.ikon}:{},x.modul?{modul:x.modul}:{})});
+}
+function muat(daftar,cb){
+  const s=document.createElement('script'),u=daftar.shift();
+  s.src=u;
+  s.onload=()=>{try{rows=gabung();cb(true)}catch(e){cb(false)}};
+  s.onerror=()=>daftar.length?muat(daftar,cb):cb(false);
+  document.head.appendChild(s);
+}
+
+/* ---- State dan kontrol ---- */
+const $=id=>document.getElementById(id);
+const S={i:0,palet:'laut',font:'sans',sudut:'bulat',kartu:'garis',hero:'split',vp:'100%',gmode:'ikut',kuat:.3,foto:'',tinggi:'',gelap:'',ipaket:'otomatis',ikon:'donat',ipos:'auto',ianim:'',opa:.12};
+const GM={ikut:'Ikut gaya kartu',mati:'Mati',hero:'Hero geser',zoom:'Hero zoom',penuh:'Penuh (hero, latar, teks, kartu)'};
+const okMono=(s,k)=>s==='tajam'&&k!=='bayangan';
+
+function opsi(el,list,val,lab){el.innerHTML=list.map(v=>`<option value="${v}"${v===val?' selected':''}>${lab?lab[v]:v}</option>`).join('')}
+function fix(changed){
+  if(!FONT[S.palet].includes(S.font))S.font=FONT[S.palet][0];
+  if(S.font==='mono'&&!okMono(S.sudut,S.kartu)){
+    if(changed==='font'){S.sudut='tajam';if(S.kartu==='bayangan')S.kartu='datar'}
+    else S.font=FONT[S.palet].find(f=>f!=='mono');
+  }
+}
+function segar(){
+  opsi($('palet'),Object.keys(PALET),S.palet,PALET);
+  opsi($('font'),FONT[S.palet],S.font);
+  opsi($('sudut'),SUDUT,S.sudut);
+  opsi($('kartu'),KARTU,S.kartu);
+  opsi($('hero'),HERO,S.hero);
+  opsi($('gmode'),Object.keys(GM),S.gmode,GM);
+  opsi($('ipaket'),Object.keys(IKP),S.ipaket,IKP);
+  opsi($('ikon'),IKON_PILIH,S.ikon);
+  opsi($('ipos'),Object.keys(IPOS),S.ipos,IPOS);
+  opsi($('ianim'),Object.keys(IANIM),S.ianim,IANIM);
+  $('ikonw').style.visibility=S.ipaket==='tunggal'?'visible':'hidden';
+  $('opav').textContent=S.opa;
+  $('kuatv').textContent=S.kuat;$('gelapv').textContent=S.gelap===''?'(bawaan)':S.gelap;
+  $('kombi').textContent=[S.palet,S.font,S.sudut,S.kartu,S.hero,S.gmode].join(' · ');
+}
+
+function isiNiche(filter){
+  const q=(filter||'').toLowerCase(),per={};
+  rows.forEach((r,i)=>{
+    if(q&&!(r.nama+' '+r.slug+' '+r.deskripsi).toLowerCase().includes(q))return;
+    (per[r.kelompok]=per[r.kelompok]||[]).push([i,r.nama]);
+  });
+  $('niche').innerHTML=Object.keys(per).map(k=>`<optgroup label="${k}">`+per[k].map(([i,n])=>`<option value="${i}"${i===S.i?' selected':''}>${n}</option>`).join('')+'</optgroup>').join('');
+  $('jml').textContent=rows.length;
+}
+
+/* ---- Pembangun config dan data dari satu baris niche ---- */
+function bangun(){
+  const r=rows[S.i],g=G[r.kelompok]||GD,P=(PK[S.ipaket]||PK.otomatis)(r.ikon||g.ik),ic=P.ik,brand=S.brand||r.nama;
+  const kal=r.deskripsi.split(/\. /)[0].replace(/\.$/,'');
+  let mod=r.modul?r.modul.split('|').map(x=>x.trim()).filter(Boolean).slice(0,6):(kal.includes(':')?kal.split(':').slice(1).join(':'):kal).split(/,| dan /).map(x=>x.trim()).filter(Boolean).slice(0,6);
+  const pad=['Pencarian dan filter','Cetak siap pakai','Ekspor dan impor CSV'];
+  while(mod.length<3)mod.push(pad[mod.length]);
+  const items=mod.map((m,i)=>[r.slug+'?m='+i,cap(m),i<3?'Fitur inti':'Pelengkap','Sudah tersedia di '+brand+'.']);
+  const st=r.status?r.status.split('|').map(x=>x.trim()).filter(Boolean):g.st,pre=(r.nama.charAt(0)||'A').toUpperCase()+'-';
+  const b=Math.max(0,+S.harga||0),pk=[b,Math.round(b*2.5/1000)*1000,b*8];
+  const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:'#064789'}};
+  const fotoBawaan=`data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 640"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PCOL[S.palet]}"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><rect width="320" height="640" fill="url(#g)"/><circle cx="220" cy="190" r="120" fill="#fff" opacity=".12"/><circle cx="90" cy="470" r="150" fill="#fff" opacity=".08"/></svg>`)}`;
+  const foto=S.foto||fotoBawaan;
+  const slide=(art,pill,judul,teks,tb,x)=>Object.assign({kelas:'v0',art,pill,judul,teks,fotoAlt:'Ilustrasi '+brand,tombol:tb},x||{});
+  const s1=slide(ic,r.kelompok,brand+', [[lebih rapi dan cepat.]]',kal+'.',[['Lihat fitur','#fitur'],['Pesan sekarang','{kontak}']]);
+  const s2=slide(ic,'Tanpa server','Alur jelas dari awal [[sampai selesai.]]','Status bertahap, cetak, laporan, dan ekspor CSV sudah ada.',[['Lihat harga','#harga'],['Tanya jawab','#faq']]);
+  if(S.hero==='split'){s1.ikonPos='ka';s2.ikonPos='kb'}else{s2.foto=foto}
+  const GP={ikut:GERAK[S.kartu],mati:undefined,hero:{hero:'geser'},zoom:{hero:'zoom'},penuh:{hero:'geser',latar:'geser',teks:'geser',kartu:'angkat'}};
+  let gerak=GP[S.gmode];if(gerak&&+S.kuat!==.3)gerak=Object.assign({},gerak,{kuat:+S.kuat});
+  const land={merek:brand,demo:'https://app.donat.id/',kontak:'/kontak/',rpp:6,detik:9,logo:ic,ikonOpasitas:+S.opa,
+   tema:{palet:S.palet,font:S.font,sudut:S.sudut,kartu:S.kartu},
+   hero:Object.assign(S.hero==='foto'?{layout:'foto',foto}:{layout:'split'},S.tinggi?{tinggi:+S.tinggi}:{},S.gelap!==''&&S.hero==='foto'?{gelap:+S.gelap}:{}),
+   nav:{tautan:[['Fitur','fitur'],['Katalog','katalog'],['Harga','harga'],['Tanya jawab','faq']],tombol:['Pesan sekarang','{kontak}']},
+   slides:[s1,s2],
+   bagian:[
+    {tipe:'angka',item:[{nama:'Modul',icon:P.a[0],isi:String(mod.length),info:'fitur inti'},{nama:'Alur',icon:P.a[1],isi:'3',info:'status bertahap'},{nama:'Server',icon:P.a[2],isi:'0',info:'tanpa database'},{nama:'Ponsel',icon:P.a[3],isi:'390',info:'px, sudah diuji'}]},
+    {tipe:'kartu',id:'fitur',ikonPos:'ka',eyebrow:'Fitur',judul:'Yang Anda dapat di '+brand+'.',kolom:3,item:[
+      {ikon:P.f[0],judul:'Data tertata',teks:'Cari, filter, tambah, ubah, dan hapus dalam satu tabel.'},
+      {ikon:P.f[1],judul:'Cetak siap pakai',teks:'Dokumen tercetak dengan kop organisasi Anda.'},
+      {ikon:P.f[2],judul:'Ekspor CSV',teks:'Pindahkan data ke Excel atau Google Sheets kapan saja.'}]},
+    {tipe:'sim',id:'coba',latar:ic,latarPos:'ka',eyebrow:'Coba langsung',judul:'Alur dalam satu klik.',teks:'Tambah data, lalu lanjutkan statusnya: '+st.join(', ')+'.',
+     sim:{judul:brand,label:'simulasi',status:st,awalan:pre,loket:3,maks:6,sedang:'Sedang '+st[1].toLowerCase(),ke:'no.',tambah:'Tambah data',lanjut:'Lanjutkan status',
+          catatan:'Alur: '+st.join(', ')+'. Ini tiruan singkat;',buka:['buka aplikasi aslinya','{demo}'+r.slug],nama:NAMA,
+          tiket:[[pre+'001',NAMA[0],st[2],1],[pre+'002',NAMA[1],st[1],2],[pre+'003',NAMA[2],st[0]]]},
+     tombol:[['Pesan sekarang','{kontak}'],['Lihat daftar','#katalog']]},
+    {tipe:'katalog',id:'katalog',eyebrow:'Isi aplikasi',judul:'Modul di '+brand+'.',tb:'item',kunci:'slug',per:'kelompok',desk:'deskripsi',cari:'Cari modul',tombol:'Lihat',ikonBawaan:ic,ikon:{'Fitur inti':ic,'Pelengkap':'check'}},
+    {tipe:'harga',id:'harga',ikonPos:'ka',eyebrow:'Harga',judul:'Bayar sekali, pakai hari ini.',teks:'Tanpa biaya server karena memang tidak ada server.',catatan:'Harga dalam rupiah, sekali bayar.',paket:[
+      {nama:'Dasar',ikon:P.h[0],harga:pk[0],ket:'Untuk 1 organisasi',tombol:['Pesan Dasar','{kontak}?dasar'],isi:[['Semua fitur inti',1],['Cetak dan ekspor CSV',1],['Dipasang untuk klien',0]]},
+      {nama:'Plus',ikon:P.h[1],harga:pk[1],ket:'Dengan penyesuaian',pick:1,tag:'Paling populer',tombol:['Pesan Plus','{kontak}?plus'],isi:[['Semua fitur inti',1],['Nama, kolom, dan status disesuaikan',1],['Dipasang untuk klien',0]]},
+      {nama:'Agensi',ikon:P.h[2],harga:pk[2],ket:'Untuk pengembang web',tombol:['Pesan Agensi','{kontak}?agensi'],isi:[['Semua fitur inti',1],['Dipasang untuk klien tanpa batas',1],['Merek sendiri',1]]}]},
+    {tipe:'faq',id:'faq',eyebrow:'Tanya jawab',judul:'Yang sering ditanyakan.',item:[
+      ['Datanya disimpan di mana?','Di penyimpanan browser pada perangkat yang dipakai. Gunakan Ekspor CSV untuk cadangan.'],
+      ['Bisa disesuaikan?','Bisa. Nama, kolom, status, dan menu diatur lewat config.js tanpa mengubah kode kerangka.']]},
+    {tipe:'cta',id:'pesan',ikon:ic,ikonPos:'kb',judul:'Siap mencoba '+brand+'?',teks:'Buka demo dulu, pesan kalau sudah cocok.',tombol:[['Pesan sekarang','{kontak}'],['Lihat daftar','#katalog']]}],
+   footer:{tautan:[['Hubungi kami','/kontak/']]},
+   gerak:gerak};
+  if(S.ipos!=='auto'){
+    land.ikonPos=S.ipos;
+    land.bagian.forEach(b=>{if('ikonPos' in b)b.ikonPos=S.ipos;if('latarPos' in b)b.latarPos=S.ipos});
+    land.slides.forEach(x=>{if('ikonPos' in x)x.ikonPos=S.ipos});
+  }
+  if(S.ianim)land.ikonAnimasi=S.ianim;
+  const cfg=`/* config.js - ${brand} · ${r.slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n`;
+  const dat=`// ${r.slug}.data.js - tabel katalog ${brand}\nvar datasetVersi = "${VER}";\n\nvar dataset = {\n  item: _T("slug|nama|kelompok|deskripsi", ${JSON.stringify(items)})\n};\n`;
+  return {cfg,dat,info,land,brand};
+}
+
+/* ---- Satu index.html bersama, dirakit dari kit ---- */
+function halaman(urlCfg,urlDat,brand){
+  const css=['svg/svg.css','donat/donat.css','style.css','landing.css'].map(f=>`<link rel="stylesheet" href="${KIT}${f}?v=${VER}">`).join('\n');
+  const js=u=>`<script src="${u}" defer><\/script>`;
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${brand.replace(/</g,'&lt;')}</title>
+${css}</head><body>
+<div id="modal" class="hide depan"></div><div id="bawah" class="toast hide">info</div><div id="panel-container"></div>
+<div id="main" class="main"><div id="header" class="header"></div><main><div id="content" class="content"></div></main>
+<div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div></div>
+${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].map(js).join('\n')}
+</body></html>`;
+}
+
+let urls=[],last=null,tm=0;
+const blob=(t,m)=>{const u=URL.createObjectURL(new Blob([t],{type:m}));urls.push(u);return u};
+function render(){
+  const o=bangun();last=o;
+  const fr=$('pv');let y=0;
+  try{y=fr.contentWindow.scrollY||0}catch(e){}
+  urls.forEach(URL.revokeObjectURL);urls=[];
+  /* data: URI + srcdoc, bukan blob: (blob dari halaman berasal null/file:// diblokir di dalam iframe) */
+  const uri=t=>'data:text/javascript;charset=utf-8,'+encodeURIComponent(t);
+  fr.onload=()=>{setTimeout(()=>{try{fr.contentWindow.scrollTo(0,y)}catch(e){}},700)};
+  fr.removeAttribute('src');
+  fr.srcdoc=halaman(uri(o.cfg),uri(o.dat),o.brand);
+  const r=rows[S.i];
+  $('info').textContent=r.slug+' · '+r.kelompok+(rows.length<10?' (hanya contoh; landing.data.js tidak ditemukan, pilih berkasnya di bawah)':'');
+}
+const tunda=()=>{clearTimeout(tm);tm=setTimeout(render,250)};
+
+/* ---- Event ---- */
+['palet','font','sudut','kartu','hero'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;fix(k);segar();tunda()});
+$('ipaket').onchange=e=>{S.ipaket=e.target.value;segar();tunda()};
+$('ikon').onchange=e=>{S.ikon=e.target.value;tunda()};
+$('ipos').onchange=e=>{S.ipos=e.target.value;tunda()};
+$('ianim').onchange=e=>{S.ianim=e.target.value;tunda()};
+$('opa').oninput=e=>{S.opa=+e.target.value;$('opav').textContent=S.opa;tunda()};
+$('gmode').onchange=e=>{S.gmode=e.target.value;tunda()};
+$('kuat').oninput=e=>{S.kuat=+e.target.value;$('kuatv').textContent=S.kuat;tunda()};
+$('foto').oninput=e=>{S.foto=e.target.value.trim();tunda()};
+$('berkasfoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.foto=r.result;$('foto').value='(berkas: '+f.name+')';if(S.hero!=='foto'){S.hero='foto';segar()}render()};r.readAsDataURL(f)};
+$('tinggi').oninput=e=>{S.tinggi=e.target.value;tunda()};
+$('gelap').oninput=e=>{S.gelap=e.target.value;$('gelapv').textContent=S.gelap;tunda()};
+$('niche').onchange=e=>{S.i=+e.target.value;tunda()};
+$('cari').oninput=e=>isiNiche(e.target.value);
+$('brand').oninput=e=>{S.brand=e.target.value.trim();tunda()};
+$('harga').oninput=e=>{S.harga=e.target.value;tunda()};
+$('acak').onclick=()=>{
+  const p=Object.keys(PALET),pick=a=>a[Math.random()*a.length|0];
+  do{S.palet=pick(p);S.font=pick(FONT[S.palet]);S.sudut=pick(SUDUT);S.kartu=pick(KARTU)}while(S.font==='mono'&&!okMono(S.sudut,S.kartu));
+  S.hero=pick(HERO);S.ipaket=pick(['otomatis','donat','bisnis','teknis']);segar();render();
+};
+$('salin').onclick=()=>{navigator.clipboard.writeText(JSON.stringify({niche:rows[S.i].slug,tema:last.land.tema,hero:last.land.hero,gerak:last.land.gerak,ikon:{paket:S.ipaket,utama:last.land.logo,posisi:S.ipos,animasi:S.ianim,opasitas:S.opa}},null,1));$('info').textContent='Tema disalin.'};
+function unduh(nama,teks){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([teks],{type:'text/javascript'}));a.download=nama;a.click()}
+$('dlcfg').onclick=()=>unduh('config.js',last.cfg);
+$('dldat').onclick=()=>unduh(rows[S.i].slug+'.data.js',last.dat);
+document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#bar [data-w]').forEach(x=>x.classList.toggle('on',x===b));
+  $('pv').style.width=b.dataset.w;
+});
+$('berkas').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{try{(0,eval)(t);rows=gabung();S.i=0;isiNiche();render()}catch(x){$('info').textContent='Berkas tidak terbaca: '+x.message}});
+};
+
+/* ---- Mulai ---- */
+segar();isiNiche();render();
+muat(['landing.data.js','landing_data.js'],ok=>{
+  if(ok){S.i=Math.max(0,rows.findIndex(r=>r.slug==='kasir'));isiNiche();render()}
+  else $('berkas').style.display='block';
+});
+</script>
+</body>
+</html>

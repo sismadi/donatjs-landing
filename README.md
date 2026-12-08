@@ -1,0 +1,37 @@
+# Template landing DonatJS
+
+Landing page statis untuk katalog 127 template aplikasi DonatJS. Tanpa server, tanpa build, tanpa dependensi.
+CSS dan JS kerangka dimuat dari `https://kit.donat.id/`, jadi halaman butuh internet.
+
+## Isi folder
+
+| Berkas | Fungsi |
+|---|---|
+| `index.html` | Kerangka halaman. Memuat kit lalu `landing.data.js` dan `config.js`. Hampir tidak perlu diubah. |
+| `config.js` | Identitas (`appInfo`) dan isi halaman (`appLanding`): hero, bagian, harga, FAQ, tema. |
+| `landing.data.js` | Tabel katalog `aplikasi` (127 baris: slug, nama, kelompok, deskripsi). |
+| `preview.html` | Alat pratinjau: pilih niche, palet, font, sudut, kartu, hero, lalu unduh `config.js` dan data hasilnya. |
+| `kit/` | `landing.js`, `landing.css`, `script.js` terbaru. Unggah ke `kit.donat.id` (menimpa yang lama) agar opsi hero dan parallax aktif. |
+| `INSTRUKSI.md` | Panduan langkah demi langkah. |
+
+## Cara pakai singkat
+
+1. **Lihat hasil:** buka `index.html` di browser (klik dua kali sudah cukup).
+2. **Coba variasi:** buka `preview.html` (harus satu folder dengan `landing.data.js`).
+3. **Ubah isi:** edit `config.js` (teks, harga, tautan) dan `landing.data.js` (katalog).
+4. **Terbitkan:** unggah `index.html`, `config.js`, `landing.data.js` ke hosting statis apa pun. `preview.html` tidak perlu ikut.
+
+## Opsi hero (baru)
+
+- **Parallax:** `gerak.hero` = `geser` atau `zoom`, kekuatan `gerak.kuat` (0.05 sampai 1).
+- **Foto hero:** `hero.layout = "foto"`, `hero.foto`, `hero.fokus`, `hero.gelap`.
+- **Tinggi slide tetap:** `hero.tinggi` dan `hero.tinggiPonsel`. Semua slide sama tinggi, jadi halaman tidak naik turun saat slide berganti.
+
+Opsi ini hanya aktif setelah `kit/landing.js`, `kit/landing.css`, `kit/script.js` diunggah ke kit. Detail di `INSTRUKSI.md`.
+
+## Catatan
+
+- Pratinjau memakai `srcdoc` dan `data:` URI untuk `config.js` dan data. Ini sengaja: `blob:` diblokir di dalam iframe saat halaman dibuka dari `file://`.
+- Versi kit diatur lewat parameter `?v=2026-12-08f` di `index.html` dan konstanta `VER` di `preview.html`. Naikkan keduanya bersamaan setelah kit diperbarui, agar cache browser tidak memakai berkas lama.
+- Generator massal (`generate.js`, `check.js`) dan folder contoh `niches/` sudah dihapus. Pratinjau menggantikan fungsinya dan membaca langsung dari `landing.data.js`.
+- Tampilan visual belum diuji di lingkungan penyusunan (jaringan ke `kit.donat.id` terbatas). Periksa satu sampel tiap palet di browser Anda.

@@ -1,8 +1,9 @@
-// landing.data.js - tabel katalog landing Template Aplikasi DonatJS (helper _T ada di dataset.js).
+// landing.data.js - data landing Template Aplikasi DonatJS (helper _T ada di dataset.js).
+// Dua tabel: "aplikasi" = katalog yang tampil di landing; "profil" = pelengkap khusus preview.html (landing template), tidak dibaca landing.js.
 // Satu tabel "aplikasi": slug = nama folder demo (app.donat.id/<slug>), kelompok = chip filter, deskripsi ikut pencarian.
 // kelompok bertipe text (bukan option) karena nama kelompok memuat koma. Naikkan datasetVersi bila isi atau skema berubah.
 // CATATAN: 127 baris adalah data nyata katalog (bukan 2 record contoh); lihat INSTRUKSI.md bagian 5.
-var datasetVersi = "2026-12-08a";
+var datasetVersi = "2026-12-08b";
 
 var dataset = {
   aplikasi: _T("slug|nama|kelompok|deskripsi", [
@@ -133,5 +134,57 @@ var dataset = {
     ["monitoring-analytics", "Monitoring dan Analytics (Pencatat)", "Teknologi & Data", "Sumber pantau dan peringatan yang dicatat manual. Penampungan log dan metrik otomatis belum ada."],
     ["smart-city", "Smart City Dashboard", "Teknologi & Data", "Titik pantau per sektor dan laporan kondisi. Prototipe dashboard; integrasi sensor tidak termasuk."],
     ["status-page", "Status Page dan Incident Management", "Teknologi & Data", "Status layanan dan insiden berdampak. Pemantauan dan pembaruan terjadwal otomatis belum ada."]
+  ]),
+
+  // profil: pelengkap opsional per niche untuk preview.html, dicocokkan lewat slug. Hanya niche yang perlu menyimpang dari bawaan kelompok.
+  //   status = tiga tahap alur dipisah | (kosong = bawaan kelompok); ikon = nama ikon utama (kosong = bawaan kelompok);
+  //   modul  = daftar fitur dipisah | maksimal 6 (kosong = diambil dari kalimat pertama deskripsi).
+  // Tabel terpisah agar pencarian katalog tidak ikut mencocokkan kata seperti "Selesai".
+  profil: _T("slug|status|ikon|modul", [
+    ["kasir", "Baru|Dibayar|Selesai", "card", "Produk|Penjualan beralur status|Struk|Laporan|Dashboard"],
+    ["antrian", "Menunggu|Dipanggil|Selesai", "person", "Layanan|Loket|Tiket beralur status|Laporan|Dashboard"],
+    ["parkir", "Masuk|Parkir|Keluar", "geo", "Area|Kendaraan langganan|Karcis beralur status|Biaya|Laporan|Dashboard"],
+    ["perpustakaan", "Dipinjam|Diperpanjang|Dikembalikan", "", "Koleksi buku|Anggota|Peminjaman beralur status|Laporan|Dashboard"],
+    ["laundry", "Diterima|Dicuci|Diambil", "", ""],
+    ["booking-lapangan", "Dipesan|Check-in|Selesai", "", ""],
+    ["arisan", "Belum setor|Sebagian|Lunas", "", ""],
+    ["helpdesk", "Baru|Ditangani|Selesai", "envelope", ""],
+    ["bengkel", "Antri|Dikerjakan|Selesai", "", ""],
+    ["e-commerce", "Dipesan|Dikirim|Selesai", "", ""],
+    ["food-delivery", "Dipesan|Diantar|Selesai", "", ""],
+    ["lelang-online", "Dibuka|Berlangsung|Ditutup", "", ""],
+    ["logistik-pengiriman", "Dikirim|Transit|Diterima", "", ""],
+    ["wms-gudang", "Diajukan|Disetujui|Selesai", "", ""],
+    ["invoice-billing", "Draf|Terkirim|Lunas", "card", ""],
+    ["koperasi", "Diajukan|Berjalan|Lunas", "", ""],
+    ["langganan-digital", "Ditagih|Jatuh tempo|Lunas", "", ""],
+    ["booking-klinik", "Dijadwalkan|Hadir|Selesai", "", ""],
+    ["manajemen-event", "Terdaftar|Check-in|Selesai", "", ""],
+    ["rental-kendaraan", "Dipesan|Disewa|Dikembalikan", "", ""],
+    ["reservasi-hotel", "Dipesan|Check-in|Check-out", "", ""],
+    ["reservasi-restoran", "Dipesan|Hadir|Selesai", "", ""],
+    ["tiket-acara", "Dipesan|Dibayar|Hadir", "", ""],
+    ["tour-travel", "Dipesan|Dibayar|Berangkat", "", ""],
+    ["cbt-ujian", "Terjadwal|Berlangsung|Selesai", "", ""],
+    ["beasiswa", "Mendaftar|Seleksi|Diputuskan", "", ""],
+    ["pmb", "Mendaftar|Terverifikasi|Diterima", "", ""],
+    ["manajemen-dokumen", "", "file", ""],
+    ["pengaduan", "Masuk|Ditindaklanjuti|Selesai", "", ""],
+    ["perizinan-online", "Diajukan|Diverifikasi|Terbit", "", ""],
+    ["persuratan", "Masuk|Disposisi|Diarsipkan", "envelope", ""],
+    ["e-procurement", "Diumumkan|Penawaran|Pemenang", "", ""],
+    ["asuransi", "Diajukan|Diproses|Dibayar", "", ""],
+    ["lims", "Diterima|Diuji|Selesai", "", ""],
+    ["laboratorium", "Diterima|Diperiksa|Selesai", "", ""],
+    ["blog-publishing", "Draf|Review|Terbit", "", ""],
+    ["cms", "Draf|Review|Terbit", "file", ""],
+    ["forum-diskusi", "Menunggu|Dimoderasi|Tayang", "", ""],
+    ["job-portal", "Melamar|Seleksi|Diterima", "", ""],
+    ["review-rating", "Menunggu|Dimoderasi|Tampil", "", ""],
+    ["wiki-knowledge-base", "", "file", ""],
+    ["bi-dashboard", "", "chart", ""],
+    ["monitoring-analytics", "", "chart", ""],
+    ["smart-city", "", "chart", ""],
+    ["status-page", "Investigasi|Mitigasi|Teratasi", "chart", ""]
   ])
 };

@@ -11,6 +11,15 @@
        ikonPutar     = rotasi dalam derajat (bawaan -15; untuk ka: 15)
        ikonTampil    = false untuk menyembunyikan ikon (atau tulis "ikon": "")
        Berlaku di bagian angka, sim, banding, kartu, harga (termasuk khusus), dan kartu aplikasi katalog. Ikon cta, hero (slides), dan latar memakai kunci sendiri.
+     hero = {layout, foto, fokus, gelap, tinggi, tinggiPonsel} (opsional; slides[] boleh menimpa layout, foto, fokus)
+       layout: split (bawaan) | tengah | polos | foto;  foto: URL https, data:image, atau /jalur
+       fokus: titik fokus foto, mis. "center 30%";  gelap: 0 sampai 1, kepekatan lapisan warna di atas foto (bawaan 0.88)
+       tinggi, tinggiPonsel: tinggi TETAP semua slide, angka px atau 70vh / 30rem (bawaan 560px; 680px di layar <= 700px).
+         Tinggi tetap membuat halaman tidak naik turun saat slide berganti.
+     gerak = {hero, latar, teks, kartu, kuat} (opsional, parallax; mati bila tidak diisi atau pengguna memilih reduced-motion)
+       hero: geser (foto dan ikon hero bergeser lebih lambat dari gulir) | zoom (foto membesar saat gulir)
+       latar: geser | teks: geser | kartu: angkat;  kuat: 0.05 sampai 1 (bawaan 0.3)
+       Contoh: "hero": {"layout":"foto","foto":"https://.../hero.jpg","fokus":"center 30%","tinggi":600}, "gerak": {"hero":"geser","kuat":0.4}
      nav = {tautan: [[teks, id bagian]], tombol: [teks, tujuan]}
      slides = [{kelas, art, pill, judul, teks, tombol: [[teks, tujuan]]}]
      bagian = daftar blok berurutan; tipe: angka | sim | banding | langkah | kartu | katalog | tag | harga | faq | cta
@@ -21,7 +30,7 @@
 var appInfo = {
   "nama": "Template Aplikasi DonatJS",
   "organisasi": "DonatJS",
-  "deskripsi": "127 template aplikasi web siap pakai tanpa server: kasir, antrean, laundry, perpustakaan, klinik, sekolah, desa. Coba demo gratis, bayar sekali mulai Rp399.000.",
+  "deskripsi": "127 template aplikasi web tanpa server (kasir, antrean, laundry, klinik, sekolah) dengan tampilan yang bisa diganti. Demo gratis, bayar sekali mulai Rp399.000.",
   "prefix": "landing",
   "warna": {"Menunggu":"#e0a100"}
 };
@@ -34,8 +43,11 @@ var appLanding = {
   "detik": 7,
   "logo": "donat",
   "ikonPos": "kb",
+  "tema": {"palet":"laut","font":"sans","sudut":"bulat","kartu":"bayangan"},
+  "hero": {"layout":"split"},
+  "gerak": {"latar":"geser","kartu":"angkat"},
   "nav": {
-    "tautan": [["Cara kerja","cara"],["Demo","katalog"],["Harga","harga"],["Batasan","batas"],["Tanya jawab","faq"]],
+    "tautan": [["Cara kerja","cara"],["Tampilan","tema"],["Demo","katalog"],["Harga","harga"],["Batasan","batas"],["Tanya jawab","faq"]],
     "tombol": ["Pesan template","{kontak}"]
   },
   "slides": [
@@ -81,6 +93,14 @@ var appLanding = {
       {"ikon":"download","judul":"Ekspor dan impor CSV","teks":"Pindahkan data dari dan ke Excel atau Google Sheets kapan saja.","ikonAnimasi":"float"},
       {"ikon":"mobile","judul":"Nyaman di ponsel","teks":"Tampilan diuji pada lebar 390 px dan bisa ditambahkan ke layar utama."}
     ]},
+    {"tipe":"kartu","id":"tema","eyebrow":"Tampilan","judul":"Tampilan bisa diganti sebelum Anda memesan.","teks":"Setiap aplikasi bisa dipratinjau dengan palet, font, sudut, dan hero pilihan Anda. Hasilnya cukup satu blok tema di config.js.","kolom":3,"item":[
+      {"ikon":"bar","judul":"Palet dan font","teks":"Lima palet (emas, batu, hutan, laut, senja) dan tiga font (sans, serif, mono). Kombinasi yang tidak serasi dikoreksi otomatis."},
+      {"ikon":"file","judul":"Sudut dan gaya kartu","teks":"Sudut tajam atau bulat, kartu datar, bergaris, atau berbayangan, tanpa menyentuh kode kerangka."},
+      {"ikon":"database","judul":"Hero foto dan parallax","teks":"Hero split atau foto penuh dengan lapisan gelap, parallax geser atau zoom, dan tinggi slide tetap supaya halaman tidak naik turun."},
+      {"ikon":"check","judul":"Paket ikon","teks":"Ikon otomatis per bidang, seragam, bertema bisnis atau teknis, atau satu ikon pilihan, lengkap dengan posisi, animasi, dan opasitas."},
+      {"ikon":"mobile","judul":"Pratinjau langsung","teks":"Lihat hasilnya di desktop, tablet, dan ponsel 390 px untuk tiap dari {aplikasi} aplikasi, lalu acak kombinasi untuk mencari inspirasi."},
+      {"ikon":"download","judul":"Unduh hasilnya","teks":"Config.js dan berkas data siap pakai dihasilkan dari pilihan Anda, tinggal diunggah bersama index.html."}
+    ]},
     {"tipe":"katalog","id":"katalog","eyebrow":"Katalog demo","judul":"{aplikasi} aplikasi, semua bisa dibuka.","tb":"aplikasi","kunci":"slug","per":"kelompok","desk":"deskripsi","cari":"Cari, misalnya kasir atau booking","tombol":"Buka demo","ikonBawaan":"database",
      "ikon":{"Usaha & Perdagangan":"cart","Booking & Reservasi":"calendar","Pendidikan & Riset":"edu","Keuangan & Pembayaran":"koin","Kantor & Layanan Publik":"bank","Kesehatan, Sosial & SDM":"person","Aset, Lapangan & Lingkungan":"geo","Konten & Komunikasi":"envelope","Acara & Survei":"bar","Harian & Produktivitas":"check","Teknologi & Data":"code"}},
     {"tipe":"tag","eyebrow":"Di luar jangkauan","judul":"Yang sengaja tidak dijadikan template.","teks":"Jenis aplikasi berikut butuh keamanan, regulasi, atau infrastruktur khusus. DonatJS tidak berpura-pura bisa menggantikannya.",
@@ -103,6 +123,8 @@ var appLanding = {
       ["Datanya disimpan di mana?","Di penyimpanan browser (localStorage) pada perangkat yang dipakai, sekitar 5 MB per alamat situs. Gunakan Ekspor CSV untuk cadangan dan untuk memindahkan data."],
       ["Perlu internet?","Ya. Tampilan dan kerangka program dimuat dari kit.donat.id, jadi perangkat perlu terhubung saat aplikasi dibuka."],
       ["Bisa disesuaikan dengan usaha saya?","Bisa. Nama, kolom, status, halaman, laporan, dokumen cetak, dan menu diatur lewat data di config.js dan berkas data, tanpa mengubah kode kerangka."],
+      ["Bisa ganti warna dan gaya tampilan?","Bisa. Pilih palet, font, sudut, gaya kartu, dan paket ikon di alat pratinjau, lalu pakai hasilnya sebagai blok tema di config.js. Tidak ada kode kerangka yang diubah."],
+      ["Bisa memakai foto sendiri di bagian atas halaman?","Bisa. Hero bisa berupa foto penuh (alamat https atau berkas yang diunggah) dengan lapisan gelap agar teks terbaca, efek parallax, dan tinggi slide yang tetap."],
       ["Bisa dipakai beberapa orang sekaligus?","Tiap perangkat menyimpan datanya sendiri. Untuk pemakaian bersama dengan satu data dan hak akses, kebutuhan Anda perlu dibicarakan dulu."],
       ["Kebutuhan saya tidak ada di daftar.","Sebutkan saat memesan. Kerangka yang sama dipakai untuk semua aplikasi, jadi jenis baru yang berupa pencatatan dan laporan umumnya bisa disusun dari contoh terdekat."]
     ]},
