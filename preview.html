@@ -102,12 +102,12 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 
 <main class="main">
   <div id="bar">
-    <button id="bpanel" type="button" aria-controls="panel" aria-expanded="false">☰ Pengaturan</button>
     <span>Lebar:</span>
     <button data-w="100%" class="on">Desktop</button>
     <button data-w="768px">Tablet</button>
     <button data-w="390px">Ponsel 390</button>
     <span id="kombi" style="margin-left:auto"></span>
+    <button id="bpanel" type="button" aria-controls="panel" aria-expanded="false">☰ Pengaturan</button>
   </div>
   <div id="stage"><iframe id="pv" title="Pratinjau"></iframe></div>
 </main>
@@ -418,7 +418,13 @@ new MutationObserver(()=>{const p=d.gebi('panel');$('bpanel').setAttribute('aria
 segar();isiNiche();render();
 muatGen(ok=>{if(ok){segar();render()}});
 muat(['landing.data.js','landing_data.js'],ok=>{
-  if(ok){S.i=Math.max(0,rows.findIndex(r=>r.slug==='kasir'));isiNiche();render()}
+  if(ok){
+    /* tautan dari katalog index.html: preview.html?niche=<slug>; tanpa parameter atau slug tidak ada = kasir */
+    const q=new URLSearchParams(location.search).get('niche');
+    let i=q?rows.findIndex(r=>r.slug===q):-1;
+    if(i<0)i=rows.findIndex(r=>r.slug==='kasir');
+    S.i=Math.max(0,i);isiNiche();render();
+  }
   else $('berkas').style.display='block';
 });
 </script>
