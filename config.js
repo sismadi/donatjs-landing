@@ -74,6 +74,8 @@ var appLanding = {
       {"nama":"Server","icon":"lock","isi":"0","info":"hosting statis saja"}
     ]},
 
+    {"tipe":"slide","jarak":["20","0"]},
+
     {"tipe":"banding","id":"beda","eyebrow":"Kenapa template","judul":"Landing page tidak harus dirancang dari nol.","teks":"Kebanyakan usaha butuh halaman yang menjelaskan layanan, menampilkan harga, menjawab pertanyaan, dan mengarahkan ke tombol pesan. Susunan itu sudah ada.",
      "kiri":{"judul":"Cara biasa","ikon":"x","coret":1,"item":["Sewa desainer dan developer, tunggu berminggu-minggu","Bayar hosting dan builder tiap bulan","Setiap perubahan teks menunggu antrean","Tampilan baru berarti rancang ulang"]},
      "kanan":{"judul":"Dengan template landing","ikon":"check","item":["Pilih niche, lihat hasilnya langsung di pratinjau","Cukup hosting statis; tidak ada server untuk dirawat","Ganti palet, font, sudut, kartu, dan hero tanpa menyentuh kode","Hasilnya satu config.js dan satu berkas data"]}},
