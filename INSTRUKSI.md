@@ -19,8 +19,8 @@
 
 | Pilihan | Nilai |
 |---|---|
-| Palet | emas, batu, hutan, laut, senja |
-| Font per palet | emas: serif, sans. batu: sans, mono. hutan: sans, serif. laut: sans, mono, serif. senja: serif, sans |
+| Palet | laut, hutan, senja, anggur, batu, mawar, emas (nilai warna sama dengan `style.css`) |
+| Font per palet | laut: sans, mono, serif. hutan: sans, serif. senja: serif, sans. anggur: serif, sans. batu: sans, mono. mawar: sans, serif. emas: serif, sans |
 | Sudut | tajam, bulat |
 | Kartu | datar, garis, bayangan |
 | Hero | split, foto |

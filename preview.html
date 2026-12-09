@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pratinjau Template Landing DonatJS</title>
 <style>
-:root{--bg:#f6f7f9;--pn:#fff;--tx:#1b2330;--mu:#677084;--ln:#d9dde5;--ac:#064789;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#12161d;--pn:#1b212b;--tx:#e8ecf3;--mu:#98a2b5;--ln:#2d3646;--ac:#6aa9ec}}
+:root{--bg:#f6f7f9;--pn:#fff;--tx:#1b2330;--mu:#677084;--ln:#d9dde5;--pd:#064789;--ac:var(--pd);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#12161d;--pn:#1b212b;--tx:#e8ecf3;--mu:#98a2b5;--ln:#2d3646;--ac:color-mix(in srgb,var(--pd) 45%,white)}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);display:grid;grid-template-columns:310px 1fr}
@@ -68,7 +68,11 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
     <div><label for="ianim">Animasi</label><select id="ianim"></select></div>
     <div><label for="opa">Opasitas <span id="opav"></span></label><input id="opa" type="range" min="0.05" max="0.6" step="0.05" value="0.12"></div>
   </div>
-  <label for="foto">Foto hero (URL https, hanya layout Hero = foto)</label>
+  <div class="row" id="ilw">
+    <div><label for="ilv">Varian ilustrasi (Hero = ilustrasi)</label><select id="ilv"></select></div>
+    <div><label>&nbsp;</label><button id="ilacak" type="button">Varian lain</button></div>
+  </div>
+  <label for="foto">Foto hero (URL https; untuk Hero = foto)</label>
   <input id="foto" placeholder="https://contoh.com/foto.jpg">
   <input id="berkasfoto" type="file" accept="image/*" style="margin-top:6px">
   <div class="row">
@@ -100,10 +104,21 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
 const VER='2026-12-08f', KIT='https://kit.donat.id/';
-const PALET={emas:'Emas',batu:'Batu',hutan:'Hutan',laut:'Laut',senja:'Senja'};
-const PCOL={emas:'#b8862b',batu:'#5b6770',hutan:'#2f6b4f',laut:'#1f6f9f',senja:'#c2501f'};
-const FONT={emas:['serif','sans'],batu:['sans','mono'],hutan:['sans','serif'],laut:['sans','mono','serif'],senja:['serif','sans']};
-const SUDUT=['tajam','bulat'], KARTU=['datar','garis','bayangan'], HERO=['split','foto'];
+/* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
+   Palet baru di style.css (dan landing.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
+const PAL={
+ laut:{n:'Laut',c:'#427aa1',d:'#064789',l:'#ebf2fa'},
+ hutan:{n:'Hutan',c:'#2e7d5b',d:'#14532d',l:'#e8f5ee'},
+ senja:{n:'Senja',c:'#c2410c',d:'#7c2d12',l:'#fdf0e6'},
+ anggur:{n:'Anggur',c:'#8e4a9e',d:'#4a1d5c',l:'#f4eaf7'},
+ batu:{n:'Batu',c:'#5b6770',d:'#1f2933',l:'#eef1f3'},
+ mawar:{n:'Mawar',c:'#be185d',d:'#831843',l:'#fdecf1'},
+ emas:{n:'Emas',c:'#a16207',d:'#5c3a05',l:'#faf3dc'}
+};
+const PALET=Object.fromEntries(Object.keys(PAL).map(k=>[k,PAL[k].n]));
+const PCOL=Object.fromEntries(Object.keys(PAL).map(k=>[k,PAL[k].c]));
+const FONT={laut:['sans','mono','serif'],hutan:['sans','serif'],senja:['serif','sans'],anggur:['serif','sans'],batu:['sans','mono'],mawar:['sans','serif'],emas:['serif','sans']};
+const SUDUT=['tajam','bulat'], KARTU=['datar','garis','bayangan'], HERO=['split','foto','ilustrasi'];
 const GERAK={datar:{hero:'geser',latar:'geser',teks:'geser'},garis:{kartu:'angkat'},bayangan:{latar:'geser',kartu:'angkat'}};
 
 /* ---- Pola per kelompok: status alur dan ikon ---- */
@@ -158,7 +173,7 @@ function muat(daftar,cb){
 
 /* ---- State dan kontrol ---- */
 const $=id=>document.getElementById(id);
-const S={i:0,palet:'laut',font:'sans',sudut:'bulat',kartu:'garis',hero:'split',vp:'100%',gmode:'ikut',kuat:.3,foto:'',tinggi:'',gelap:'',ipaket:'otomatis',ikon:'donat',ipos:'auto',ianim:'',opa:.12};
+const S={i:0,palet:'laut',font:'sans',sudut:'bulat',kartu:'garis',hero:'ilustrasi',vp:'100%',gmode:'ikut',kuat:.3,foto:'',tinggi:'',gelap:'',v:0,ipaket:'otomatis',ikon:'donat',ipos:'auto',ianim:'',opa:.12};
 const GM={ikut:'Ikut gaya kartu',mati:'Mati',hero:'Hero geser',zoom:'Hero zoom',penuh:'Penuh (hero, latar, teks, kartu)'};
 const okMono=(s,k)=>s==='tajam'&&k!=='bayangan';
 
@@ -181,9 +196,12 @@ function segar(){
   opsi($('ikon'),IKON_PILIH,S.ikon);
   opsi($('ipos'),Object.keys(IPOS),S.ipos,IPOS);
   opsi($('ianim'),Object.keys(IANIM),S.ianim,IANIM);
+  opsi($('ilv'),Array.from({length:(window.gen&&gen.VARIAN)||18},(_, i)=>String(i)),String(S.v),Object.fromEntries(Array.from({length:18},(_, i)=>[String(i),i?'Varian '+i:'Bawaan'])));
+  $('ilw').style.display=S.hero==='ilustrasi'?'grid':'none';
   $('ikonw').style.visibility=S.ipaket==='tunggal'?'visible':'hidden';
   $('opav').textContent=S.opa;
   $('kuatv').textContent=S.kuat;$('gelapv').textContent=S.gelap===''?'(bawaan)':S.gelap;
+  document.documentElement.style.setProperty('--pd',PAL[S.palet].d);   /* aksen UI pratinjau ikut palet */
   $('kombi').textContent=[S.palet,S.font,S.sudut,S.kartu,S.hero,S.gmode].join(' · ');
 }
 
@@ -207,18 +225,23 @@ function bangun(){
   const items=mod.map((m,i)=>[r.slug+'?m='+i,cap(m),i<3?'Fitur inti':'Pelengkap','Sudah tersedia di '+brand+'.']);
   const st=r.status?r.status.split('|').map(x=>x.trim()).filter(Boolean):g.st,pre=(r.nama.charAt(0)||'A').toUpperCase()+'-';
   const b=Math.max(0,+S.harga||0),pk=[b,Math.round(b*2.5/1000)*1000,b*8];
-  const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:'#064789'}};
-  const fotoBawaan=`data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 640"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PCOL[S.palet]}"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><rect width="320" height="640" fill="url(#g)"/><circle cx="220" cy="190" r="120" fill="#fff" opacity=".12"/><circle cx="90" cy="470" r="150" fill="#fff" opacity=".08"/></svg>`)}`;
-  const foto=S.foto||fotoBawaan;
+  const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:PAL[S.palet].d}};
+  const fotoBawaanSvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PCOL[S.palet]}"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><rect width="640" height="320" fill="url(#g)"/><circle cx="220" cy="190" r="120" fill="#fff" opacity=".12"/><circle cx="90" cy="270" r="150" fill="#fff" opacity=".08"/></svg>`;
+  const ilus=S.hero==='ilustrasi'&&window.gen&&window.genData&&gen.slugs().length;
+  const c0=PCOL[S.palet];   /* gambar berdiri sendiri tidak mewarisi variabel tema: warna palet diberikan langsung */
+  const svgIlus=ilus?gen.svg(r.slug,{v:S.v,slice:1,label:'Ilustrasi '+brand,vars:{pColor:c0,pDarkColor:PAL[S.palet].d,pLightColor:PAL[S.palet].l}}):'';
+  /* kit hanya menerima data:image png/jpg/webp/gif/avif (SVG ditolak sengaja), jadi SVG diubah ke PNG lewat canvas (raster) dan di-cache di RAS */
+  const need=ilus?svgIlus:(S.foto?'':fotoBawaanSvg);
+  const foto=need?(RAS[need]||''):S.foto;
   const slide=(art,pill,judul,teks,tb,x)=>Object.assign({kelas:'v0',art,pill,judul,teks,fotoAlt:'Ilustrasi '+brand,tombol:tb},x||{});
   const s1=slide(ic,r.kelompok,brand+', [[lebih rapi dan cepat.]]',kal+'.',[['Lihat fitur','#fitur'],['Pesan sekarang','{kontak}']]);
   const s2=slide(ic,'Tanpa server','Alur jelas dari awal [[sampai selesai.]]','Status bertahap, cetak, laporan, dan ekspor CSV sudah ada.',[['Lihat harga','#harga'],['Tanya jawab','#faq']]);
-  if(S.hero==='split'){s1.ikonPos='ka';s2.ikonPos='kb'}else{s2.foto=foto}
+  if(S.hero==='split'){s1.ikonPos='ka';s2.ikonPos='kb'}else{s2.foto=foto;if(ilus)s1.foto=foto}
   const GP={ikut:GERAK[S.kartu],mati:undefined,hero:{hero:'geser'},zoom:{hero:'zoom'},penuh:{hero:'geser',latar:'geser',teks:'geser',kartu:'angkat'}};
   let gerak=GP[S.gmode];if(gerak&&+S.kuat!==.3)gerak=Object.assign({},gerak,{kuat:+S.kuat});
   const land={merek:brand,demo:'https://app.donat.id/',kontak:'/kontak/',rpp:6,detik:9,logo:ic,ikonOpasitas:+S.opa,
    tema:{palet:S.palet,font:S.font,sudut:S.sudut,kartu:S.kartu},
-   hero:Object.assign(S.hero==='foto'?{layout:'foto',foto}:{layout:'split'},S.tinggi?{tinggi:+S.tinggi}:{},S.gelap!==''&&S.hero==='foto'?{gelap:+S.gelap}:{}),
+   hero:Object.assign(S.hero!=='split'?{layout:'foto',foto}:{layout:'split'},S.tinggi?{tinggi:+S.tinggi}:{},S.hero!=='split'&&(S.gelap!==''||ilus)?{gelap:S.gelap!==''?+S.gelap:.4}:{}),
    nav:{tautan:[['Fitur','fitur'],['Katalog','katalog'],['Harga','harga'],['Tanya jawab','faq']],tombol:['Pesan sekarang','{kontak}']},
    slides:[s1,s2],
    bagian:[
@@ -251,7 +274,7 @@ function bangun(){
   if(S.ianim)land.ikonAnimasi=S.ianim;
   const cfg=`/* config.js - ${brand} · ${r.slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n`;
   const dat=`// ${r.slug}.data.js - tabel katalog ${brand}\nvar datasetVersi = "${VER}";\n\nvar dataset = {\n  item: _T("slug|nama|kelompok|deskripsi", ${JSON.stringify(items)})\n};\n`;
-  return {cfg,dat,info,land,brand};
+  return {cfg,dat,info,land,brand,need};
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
@@ -269,7 +292,18 @@ ${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/sv
 
 let urls=[],last=null,tm=0;
 const blob=(t,m)=>{const u=URL.createObjectURL(new Blob([t],{type:m}));urls.push(u);return u};
+const RAS={};
+function raster(svg,cb){
+  const m=/viewBox="0 0 (\d+) (\d+)"/.exec(svg),W=/<linearGradient/.test(svg)?480:1400,H=Math.round(W*m[2]/m[1]);
+  const s=svg.replace(/ style="display:block[^"]*"/,'').replace('<svg ',`<svg width="${W}" height="${H}" `);
+  const im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);let u='';try{u=c.toDataURL('image/png')}catch(e){}cb(u)};
+  im.onerror=()=>cb('');
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
 function render(){
+  const need=bangun().need;
+  if(need&&RAS[need]===undefined){RAS[need]='';raster(need,u=>{RAS[need]=u;render()});return}
   const o=bangun();last=o;
   const fr=$('pv');let y=0;
   try{y=fr.contentWindow.scrollY||0}catch(e){}
@@ -280,12 +314,14 @@ function render(){
   fr.removeAttribute('src');
   fr.srcdoc=halaman(uri(o.cfg),uri(o.dat),o.brand);
   const r=rows[S.i];
-  $('info').textContent=r.slug+' · '+r.kelompok+(rows.length<10?' (hanya contoh; landing.data.js tidak ditemukan, pilih berkasnya di bawah)':'');
+  $('info').textContent=(S.hero==='ilustrasi'&&!window.gen?'Generator ilustrasi (gen.js, gen.data.js) tidak ditemukan; memakai gambar bawaan. ':'')+r.slug+' · '+r.kelompok+(rows.length<10?' (hanya contoh; landing.data.js tidak ditemukan, pilih berkasnya di bawah)':'');
 }
 const tunda=()=>{clearTimeout(tm);tm=setTimeout(render,250)};
 
 /* ---- Event ---- */
 ['palet','font','sudut','kartu','hero'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;fix(k);segar();tunda()});
+$('ilv').onchange=e=>{S.v=+e.target.value;tunda()};
+$('ilacak').onclick=()=>{S.v=(S.v+1)%((window.gen&&gen.VARIAN)||18);segar();render()};
 $('ipaket').onchange=e=>{S.ipaket=e.target.value;segar();tunda()};
 $('ikon').onchange=e=>{S.ikon=e.target.value;tunda()};
 $('ipos').onchange=e=>{S.ipos=e.target.value;tunda()};
@@ -304,9 +340,9 @@ $('harga').oninput=e=>{S.harga=e.target.value;tunda()};
 $('acak').onclick=()=>{
   const p=Object.keys(PALET),pick=a=>a[Math.random()*a.length|0];
   do{S.palet=pick(p);S.font=pick(FONT[S.palet]);S.sudut=pick(SUDUT);S.kartu=pick(KARTU)}while(S.font==='mono'&&!okMono(S.sudut,S.kartu));
-  S.hero=pick(HERO);S.ipaket=pick(['otomatis','donat','bisnis','teknis']);segar();render();
+  S.hero=pick(HERO);S.v=Math.random()*((window.gen&&gen.VARIAN)||18)|0;S.ipaket=pick(['otomatis','donat','bisnis','teknis']);segar();render();
 };
-$('salin').onclick=()=>{navigator.clipboard.writeText(JSON.stringify({niche:rows[S.i].slug,tema:last.land.tema,hero:last.land.hero,gerak:last.land.gerak,ikon:{paket:S.ipaket,utama:last.land.logo,posisi:S.ipos,animasi:S.ianim,opasitas:S.opa}},null,1));$('info').textContent='Tema disalin.'};
+$('salin').onclick=()=>{navigator.clipboard.writeText(JSON.stringify({niche:rows[S.i].slug,tema:last.land.tema,hero:Object.assign({},last.land.hero,last.land.hero.foto&&last.land.hero.foto.length>200?{foto:'(data URI ilustrasi)'}:{}),ilustrasi:S.hero==='ilustrasi'?{slug:rows[S.i].slug,varian:S.v}:undefined,gerak:last.land.gerak,ikon:{paket:S.ipaket,utama:last.land.logo,posisi:S.ipos,animasi:S.ianim,opasitas:S.opa}},null,1));$('info').textContent='Tema disalin.'};
 function unduh(nama,teks){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([teks],{type:'text/javascript'}));a.download=nama;a.click()}
 $('dlcfg').onclick=()=>unduh('config.js',last.cfg);
 $('dldat').onclick=()=>unduh(rows[S.i].slug+'.data.js',last.dat);
@@ -319,8 +355,17 @@ $('berkas').onchange=e=>{
   f.text().then(t=>{try{(0,eval)(t);rows=gabung();S.i=0;isiNiche();render()}catch(x){$('info').textContent='Berkas tidak terbaca: '+x.message}});
 };
 
+/* ---- Generator ilustrasi: gen.data.js lalu gen.js (sebelahnya, svg/, atau kit) ---- */
+function muatJs(daftar,cb){
+  const u=daftar.shift();if(!u){cb(false);return}
+  const s=document.createElement('script');s.src=u;s.onload=()=>cb(true);s.onerror=()=>muatJs(daftar,cb);document.head.appendChild(s);
+}
+const GEN_DI=['','svg/',KIT+'svg/'];
+function muatGen(cb){muatJs(GEN_DI.map(p=>p+'gen.data.js'),ok=>ok?muatJs(GEN_DI.map(p=>p+'gen.js'),cb):cb(false))}
+
 /* ---- Mulai ---- */
 segar();isiNiche();render();
+muatGen(ok=>{if(ok){segar();render()}});
 muat(['landing.data.js','landing_data.js'],ok=>{
   if(ok){S.i=Math.max(0,rows.findIndex(r=>r.slug==='kasir'));isiNiche();render()}
   else $('berkas').style.display='block';

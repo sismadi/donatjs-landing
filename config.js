@@ -55,7 +55,7 @@ var appLanding = {
   },
   "slides": [
     {"kelas":"v0","art":"design","ikonPos":"ka","pill":"Template landing page DonatJS","judul":"Landing untuk usaha Anda. [[Pilih niche, atur tampilan, unduh.]]","teks":"{aplikasi} niche siap pakai, dari kasir, antrean, dan laundry sampai klinik dan sekolah. Lihat hasilnya langsung di pratinjau, lalu unduh config.js dan berkas datanya. Tanpa setup, tanpa server.","tombol":[["Buka pratinjau","preview.html"],["Lihat niche","#katalog"]]},
-    {"kelas":"v1","art":"donat","ikonPos":"kb","pill":"Tampilan","judul":"Palet, font, sudut, kartu, dan hero [[bisa Anda ganti.]]","teks":"Lima palet, tiga font, sudut tajam atau bulat, tiga gaya kartu, hero split atau foto penuh dengan parallax. Kombinasi yang tidak serasi dikoreksi otomatis.","tombol":[["Lihat pilihan tampilan","#tema"],["Coba simulasi","#coba"]]},
+    {"kelas":"v1","art":"donat","ikonPos":"kb","pill":"Tampilan","judul":"Palet, font, sudut, kartu, dan hero [[bisa Anda ganti.]]","teks":"Tujuh palet, tiga font, sudut tajam atau bulat, tiga gaya kartu, hero split atau foto penuh dengan parallax. Kombinasi yang tidak serasi dikoreksi otomatis.","tombol":[["Lihat pilihan tampilan","#tema"],["Coba simulasi","#coba"]]},
     {"kelas":"v2","art":"koin","ikonPos":"ki","pill":"Harga","judul":"Bayar sekali. Pasang hari ini.","teks":"Mulai {harga}, tanpa biaya server karena memang tidak ada server. Pratinjau bisa dicoba tanpa daftar dan tanpa login.","tombol":[["Lihat harga","#harga"],["Pesan template","preview.html"]]}
   ],
   "bagian": [
@@ -95,7 +95,7 @@ var appLanding = {
     ]},
 
     {"tipe":"kartu","id":"tema","eyebrow":"Tampilan","judul":"Tampilan bisa diganti sebelum Anda memesan.","teks":"Semua pilihan ada di alat pratinjau dan hasilnya hanya beberapa blok di config.js: tema, hero, gerak, dan ikon.","kolom":3,"item":[
-      {"ikon":"bar","judul":"Palet dan font","teks":"Lima palet (emas, batu, hutan, laut, senja) dan tiga font (sans, serif, mono). Font yang tidak serasi dengan palet tidak ditawarkan."},
+      {"ikon":"bar","judul":"Palet dan font","teks":"Tujuh palet (laut, hutan, senja, anggur, batu, mawar, emas) dan tiga font (sans, serif, mono). Font yang tidak serasi dengan palet tidak ditawarkan."},
       {"ikon":"file","judul":"Sudut dan gaya kartu","teks":"Sudut tajam atau bulat; kartu datar, bergaris, atau berbayangan. Font mono hanya dengan sudut tajam dan kartu datar atau garis."},
       {"ikon":"design","judul":"Hero split atau foto","teks":"Split dengan ikon besar, atau foto penuh dengan titik fokus, lapisan gelap agar teks terbaca, dan tinggi slide tetap. Foto bisa dari URL atau berkas."},
       {"ikon":"check","judul":"Parallax","teks":"Foto hero bergeser atau membesar saat gulir, atau ikut gaya kartu, atau penuh (hero, latar, teks, kartu). Kekuatannya bisa diatur dan mati bila pengguna memilih gerak dikurangi."},
