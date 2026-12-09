@@ -4,14 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pratinjau Template Landing DonatJS</title>
+<!-- komponen bersama donatjs-kit: drawer = d.sidePanel() (donat/donat.js + donat/donat.css), ikon = svg/ -->
+<link rel="stylesheet" href="https://kit.donat.id/svg/svg.css?v=2026-12-08f">
+<link rel="stylesheet" href="https://kit.donat.id/donat/donat.css?v=2026-12-08f">
 <style>
 :root{--bg:#f6f7f9;--pn:#fff;--tx:#1b2330;--mu:#677084;--ln:#d9dde5;--pd:#064789;--ac:var(--pd);color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#12161d;--pn:#1b212b;--tx:#e8ecf3;--mu:#98a2b5;--ln:#2d3646;--ac:color-mix(in srgb,var(--pd) 45%,white)}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);display:grid;grid-template-columns:310px 1fr}
-aside{background:var(--pn);border-right:1px solid var(--ln);padding:14px;overflow:auto;height:100vh}
-h1{font-size:16px;margin:0 0 2px}
+body{font:14px/1.45 system-ui,sans-serif!important;letter-spacing:normal!important;background:var(--bg);color:var(--tx)}
+/* isi pengaturan dipindah ke dalam drawer kit; di luar drawer disimpan tersembunyi */
+#ctl{margin:0}
+/* drawer kit ikut tema terang/gelap pratinjau */
+.side-panel{background:var(--pn);color:var(--tx)}
+.panel-header{border-color:var(--ln)}
+.panel-header h3{font-size:16px!important}
+#panel-close{width:auto;padding:4px 8px}
+#panel-close svg,#panel-close img{width:20px;height:20px;display:block}
+.panel-body{padding:14px}
 .sub{color:var(--mu);font-size:12px;margin:0 0 12px}
 label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
 select,input,button{width:100%;font:inherit;padding:7px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx)}
@@ -27,12 +37,10 @@ main{display:flex;flex-direction:column;min-width:0;height:100vh}
 #bar button{width:auto;padding:4px 10px}
 #stage{flex:1;display:flex;justify-content:center;background:var(--bg);overflow:auto;padding:0}
 iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition:width .2s}
-@media(max-width:800px){body{grid-template-columns:1fr}aside{height:auto;border:0}main{height:90vh}}
 </style>
 </head>
 <body>
-<aside>
-  <h1>Pratinjau template landing</h1>
+<aside id="ctl" hidden>
   <p class="sub">Satu halaman untuk semua niche. Ubah pilihan, hasilnya langsung tampil.</p>
 
   <label for="cari">Niche (<span id="jml">0</span>)</label>
@@ -90,8 +98,11 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
   <input type="file" id="berkas" accept=".js" style="display:none;margin-top:8px">
 </aside>
 
-<main>
+<div id="panel-container"></div>
+
+<main class="main">
   <div id="bar">
+    <button id="bpanel" type="button" aria-controls="panel" aria-expanded="false">☰ Pengaturan</button>
     <span>Lebar:</span>
     <button data-w="100%" class="on">Desktop</button>
     <button data-w="768px">Tablet</button>
@@ -101,6 +112,9 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
   <div id="stage"><iframe id="pv" title="Pratinjau"></iframe></div>
 </main>
 
+<script src="https://kit.donat.id/donat/donat.js?v=2026-12-08f"></script>
+<script src="https://kit.donat.id/svg/svg.data.js?v=2026-12-08f"></script>
+<script src="https://kit.donat.id/svg/svg.js?v=2026-12-08f"></script>
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
 const VER='2026-12-08f', KIT='https://kit.donat.id/';
@@ -301,21 +315,44 @@ function raster(svg,cb){
   im.onerror=()=>cb('');
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 }
+/* Pembaruan di tempat: landing.js merender lewat d.gebi('content').innerHTML, jadi iframe tidak perlu dimuat ulang.
+   appLanding/appInfo dipegang landing.js lewat rujukan (var A = appLanding), maka isinya diganti pada objek yang sama.
+   Hasilnya tanpa kilatan putih, tanpa lompat gulir. Bila iframe belum siap atau akses ditolak: kembali ke muat penuh. */
+function gantiIsi(tujuan,sumber,w){Object.keys(tujuan).forEach(k=>delete tujuan[k]);Object.assign(tujuan,w.JSON.parse(JSON.stringify(sumber)))}
+function perbarui(fr,o){
+  try{
+    const w=fr.contentWindow;
+    if(!fr.dataset.siap||!w||!w.appLanding||!w.appInfo||!w.landing||!w.d||!w.d.gebi('content')||!w.d.gebi('content').firstChild)return false;
+    const y=w.scrollY;
+    w.eval(o.dat);                       /* dataset baru (modul niche) */
+    gantiIsi(w.appInfo,o.info,w);gantiIsi(w.appLanding,o.land,w);
+    w.landing.controller.landing();      /* render ulang #content, palet, gerak, slider */
+    w.scrollTo(0,y);
+    return true;
+  }catch(e){return false}
+}
+function tulisInfo(){
+  const r=rows[S.i];
+  $('info').textContent=(S.hero==='ilustrasi'&&!window.gen?'Generator ilustrasi (gen.js, gen.data.js) tidak ditemukan; memakai gambar bawaan. ':'')+r.slug+' · '+r.kelompok+(rows.length<10?' (hanya contoh; landing.data.js tidak ditemukan, pilih berkasnya di bawah)':'');
+}
 function render(){
   const need=bangun().need;
   if(need&&RAS[need]===undefined){RAS[need]='';raster(need,u=>{RAS[need]=u;render()});return}
   const o=bangun();last=o;
-  const fr=$('pv');let y=0;
+  const fr=$('pv');
+  if(perbarui(fr,o)){tulisInfo();return}
+  let y=0;
   try{y=fr.contentWindow.scrollY||0}catch(e){}
   urls.forEach(URL.revokeObjectURL);urls=[];
   /* data: URI + srcdoc, bukan blob: (blob dari halaman berasal null/file:// diblokir di dalam iframe) */
   const uri=t=>'data:text/javascript;charset=utf-8,'+encodeURIComponent(t);
-  fr.onload=()=>{setTimeout(()=>{try{fr.contentWindow.scrollTo(0,y)}catch(e){}},700)};
+  fr.dataset.siap='';
+  fr.onload=()=>{fr.dataset.siap='1';setTimeout(()=>{try{fr.contentWindow.scrollTo(0,y)}catch(e){}},700)};
   fr.removeAttribute('src');
   fr.srcdoc=halaman(uri(o.cfg),uri(o.dat),o.brand);
-  const r=rows[S.i];
-  $('info').textContent=(S.hero==='ilustrasi'&&!window.gen?'Generator ilustrasi (gen.js, gen.data.js) tidak ditemukan; memakai gambar bawaan. ':'')+r.slug+' · '+r.kelompok+(rows.length<10?' (hanya contoh; landing.data.js tidak ditemukan, pilih berkasnya di bawah)':'');
+  tulisInfo();
 }
+
 const tunda=()=>{clearTimeout(tm);tm=setTimeout(render,250)};
 
 /* ---- Event ---- */
@@ -362,6 +399,20 @@ function muatJs(daftar,cb){
 }
 const GEN_DI=['','svg/',KIT+'svg/'];
 function muatGen(cb){muatJs(GEN_DI.map(p=>p+'gen.data.js'),ok=>ok?muatJs(GEN_DI.map(p=>p+'gen.js'),cb):cb(false))}
+
+/* ---- Drawer: komponen bersama kit (d.sidePanel). Kontrol dipindahkan, bukan dirender ulang,
+   sehingga nilai dan event-nya tetap utuh saat drawer ditutup lalu dibuka lagi. ---- */
+const CTL=$('ctl');   /* simpan referensi: setelah drawer mengosongkan isinya, node ini lepas dari dokumen dan tidak bisa dicari lewat id */
+function bukaPanel(){
+  d.sidePanel('Pratinjau template landing','');
+  d.gebi('panel-body').appendChild(CTL);
+  CTL.hidden=false;
+  $('bpanel').setAttribute('aria-expanded','true');
+}
+function tutupPanel(){d.closePanel()}
+$('bpanel').onclick=()=>{const p=d.gebi('panel');(p&&p.classList.contains('active'))?tutupPanel():bukaPanel()};
+new MutationObserver(()=>{const p=d.gebi('panel');$('bpanel').setAttribute('aria-expanded',p&&p.classList.contains('active')?'true':'false')})
+  .observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
 
 /* ---- Mulai ---- */
 segar();isiNiche();render();
