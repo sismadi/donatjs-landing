@@ -39,7 +39,7 @@ var appInfo = {
 
 var appLanding = {
   "merek": "DonatJS",
-  "demo": "https://app.donat.id/",
+  "demo": "preview.html?niche=",
   "kontak": "/cert/",
   "rpp": 10,
   "detik": 7,
@@ -103,7 +103,7 @@ var appLanding = {
       {"ikon":"download","judul":"Unduh hasilnya","teks":"Acak kombinasi untuk mencari inspirasi, salin tema sebagai JSON, lalu unduh config.js dan data.js siap pakai."}
     ]},
 
-    {"tipe":"katalog","id":"katalog","eyebrow":"Katalog niche","judul":"{aplikasi} niche, semua bisa dipilih.","tb":"aplikasi","kunci":"slug","per":"kelompok","desk":"deskripsi","cari":"Cari niche, misalnya kasir atau klinik","tombol":"Lihat aplikasinya","ikonBawaan":"database",
+    {"tipe":"katalog","id":"katalog","eyebrow":"Katalog niche","judul":"{aplikasi} niche, semua bisa dipilih.","tb":"aplikasi","kunci":"slug","per":"kelompok","desk":"deskripsi","cari":"Cari niche, misalnya kasir atau klinik","tombol":"Buka pratinjau","ikonBawaan":"database",
      "ikon":{"Usaha & Perdagangan":"cart","Booking & Reservasi":"calendar","Pendidikan & Riset":"edu","Keuangan & Pembayaran":"koin","Kantor & Layanan Publik":"bank","Kesehatan, Sosial & SDM":"person","Aset, Lapangan & Lingkungan":"geo","Konten & Komunikasi":"envelope","Acara & Survei":"bar","Harian & Produktivitas":"check","Teknologi & Data":"code"}},
 
     {"tipe":"tag","eyebrow":"Cakupan","judul":"Sebelas kelompok niche.","teks":"Tiap kelompok punya alur status dan ikon sendiri, jadi simulasi dan ikon di landing langsung sesuai bidangnya.",
