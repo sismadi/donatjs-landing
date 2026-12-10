@@ -93,6 +93,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
     <button id="salin">Salin tema (JSON)</button>
     <button id="dlcfg">Unduh config.js</button>
     <button id="dldat">Unduh data.js</button>
+    <button id="dlidx">Unduh index.html</button>
   </div>
   <div id="info"></div>
   <input type="file" id="berkas" accept=".js" style="display:none;margin-top:8px">
@@ -118,6 +119,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
 const VER='2026-12-08f', KIT='https://kit.donat.id/';
+const GEN='https://web.donat.id/', GENV='2026-12-10b';   /* generator ilustrasi: gen.data.js lalu gen.js (kit.donat.id belum memuatnya); GENV = versi gen, naikkan tiap gen.js diunggah */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
    Palet baru di style.css (dan landing.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
 const PAL={
@@ -187,7 +189,7 @@ function muat(daftar,cb){
 
 /* ---- State dan kontrol ---- */
 const $=id=>document.getElementById(id);
-const S={i:0,palet:'laut',font:'sans',sudut:'bulat',kartu:'garis',hero:'ilustrasi',vp:'100%',gmode:'ikut',kuat:.3,foto:'',tinggi:'',gelap:'',v:0,ipaket:'otomatis',ikon:'donat',ipos:'auto',ianim:'',opa:.12};
+const S={i:0,palet:'laut',font:'sans',sudut:'bulat',kartu:'garis',hero:'ilustrasi',vp:'100%',gmode:'ikut',kuat:.3,foto:'',tinggi:'',gelap:'',v:0,ipaket:'otomatis',ikon:'donat',ipos:'auto',ianim:'',opa:.12,harga:399000};
 const GM={ikut:'Ikut gaya kartu',mati:'Mati',hero:'Hero geser',zoom:'Hero zoom',penuh:'Penuh (hero, latar, teks, kartu)'};
 const okMono=(s,k)=>s==='tajam'&&k!=='bayangan';
 
@@ -239,23 +241,18 @@ function bangun(){
   const items=mod.map((m,i)=>[r.slug+'?m='+i,cap(m),i<3?'Fitur inti':'Pelengkap','Sudah tersedia di '+brand+'.']);
   const st=r.status?r.status.split('|').map(x=>x.trim()).filter(Boolean):g.st,pre=(r.nama.charAt(0)||'A').toUpperCase()+'-';
   const b=Math.max(0,+S.harga||0),pk=[b,Math.round(b*2.5/1000)*1000,b*8];
-  const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:PAL[S.palet].d}};
-  const fotoBawaanSvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PCOL[S.palet]}"/><stop offset="1" stop-color="#101820"/></linearGradient></defs><rect width="640" height="320" fill="url(#g)"/><circle cx="220" cy="190" r="120" fill="#fff" opacity=".12"/><circle cx="90" cy="270" r="150" fill="#fff" opacity=".08"/></svg>`;
-  const ilus=S.hero==='ilustrasi'&&window.gen&&window.genData&&gen.slugs().length;
-  const c0=PCOL[S.palet];   /* gambar berdiri sendiri tidak mewarisi variabel tema: warna palet diberikan langsung */
-  const svgIlus=ilus?gen.svg(r.slug,{v:S.v,slice:1,label:'Ilustrasi '+brand,vars:{pColor:c0,pDarkColor:PAL[S.palet].d,pLightColor:PAL[S.palet].l}}):'';
-  /* kit hanya menerima data:image png/jpg/webp/gif/avif (SVG ditolak sengaja), jadi SVG diubah ke PNG lewat canvas (raster) dan di-cache di RAS */
-  const need=ilus?svgIlus:(S.foto?'':fotoBawaanSvg);
-  const foto=need?(RAS[need]||''):S.foto;
+  const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:PAL[S.palet].d,[st[2]]:'#2e9e5b'}};
+  /* ilustrasi dirender di halaman lewat <img data-gen="slug/varian/mode"> (https://web.donat.id/gen.js); tanpa raster PNG base64. Foto URL/berkas tetap lewat hero.foto */
+  const src=S.foto?{foto:S.foto}:{gen:r.slug+'/'+S.v+'/scene'};
   const slide=(art,pill,judul,teks,tb,x)=>Object.assign({kelas:'v0',art,pill,judul,teks,fotoAlt:'Ilustrasi '+brand,tombol:tb},x||{});
   const s1=slide(ic,r.kelompok,brand+', [[lebih rapi dan cepat.]]',kal+'.',[['Lihat fitur','#fitur'],['Pesan sekarang','{kontak}']]);
   const s2=slide(ic,'Tanpa server','Alur jelas dari awal [[sampai selesai.]]','Status bertahap, cetak, laporan, dan ekspor CSV sudah ada.',[['Lihat harga','#harga'],['Tanya jawab','#faq']]);
-  if(S.hero==='split'){s1.ikonPos='ka';s2.ikonPos='kb'}else{s2.foto=foto;if(ilus)s1.foto=foto}
+  if(S.hero==='split'){s1.ikonPos='ka';s2.ikonPos='kb'}
   const GP={ikut:GERAK[S.kartu],mati:undefined,hero:{hero:'geser'},zoom:{hero:'zoom'},penuh:{hero:'geser',latar:'geser',teks:'geser',kartu:'angkat'}};
   let gerak=GP[S.gmode];if(gerak&&+S.kuat!==.3)gerak=Object.assign({},gerak,{kuat:+S.kuat});
   const land={merek:brand,demo:'https://app.donat.id/',kontak:'/kontak/',rpp:6,detik:9,logo:ic,ikonOpasitas:+S.opa,
    tema:{palet:S.palet,font:S.font,sudut:S.sudut,kartu:S.kartu},
-   hero:Object.assign(S.hero!=='split'?{layout:'foto',foto}:{layout:'split'},S.tinggi?{tinggi:+S.tinggi}:{},S.hero!=='split'&&(S.gelap!==''||ilus)?{gelap:S.gelap!==''?+S.gelap:.4}:{}),
+   hero:Object.assign(S.hero!=='split'?Object.assign({layout:'foto'},src):{layout:'split'},S.tinggi?{tinggi:+S.tinggi}:{},S.hero!=='split'&&(S.gelap!==''||!S.foto)?{gelap:S.gelap!==''?+S.gelap:.4}:{}),
    nav:{tautan:[['Fitur','fitur'],['Katalog','katalog'],['Harga','harga'],['Tanya jawab','faq']],tombol:['Pesan sekarang','{kontak}']},
    slides:[s1,s2],
    bagian:[
@@ -288,10 +285,79 @@ function bangun(){
   if(S.ianim)land.ikonAnimasi=S.ianim;
   const cfg=`/* config.js - ${brand} · ${r.slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n`;
   const dat=`// ${r.slug}.data.js - tabel katalog ${brand}\nvar datasetVersi = "${VER}";\n\nvar dataset = {\n  item: _T("slug|nama|kelompok|deskripsi", ${JSON.stringify(items)})\n};\n`;
-  return {cfg,dat,info,land,brand,need};
+  return {cfg,dat,info,land,brand};
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
+/* ---- index.html siap terbit untuk niche terpilih: pasangan config.js dan <slug>.data.js hasil unduhan.
+   Pola sama dengan index.html landing: kit dari kit.donat.id, gen.js hanya bila hero memakai ilustrasi (hero.gen atau slides[].gen),
+   urutan script wajib: data, config, (gen), app, landing. ?v= berkas aplikasi = tanggal unduh, agar cache pengunjung diperbarui. ---- */
+function indexHtml(o){
+  const r=rows[S.i],L=o.land,e=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const warna=PAL[S.palet].d,av=new Date().toISOString().slice(0,10)+'a';
+  const hrg=Math.min.apply(null,(L.bagian.filter(b=>b.tipe==='harga')[0]||{paket:[{harga:0}]}).paket.map(p=>p.harga));
+  const desk=o.info.deskripsi+' Aplikasi web tanpa server'+(hrg>0?', bayar sekali mulai Rp'+hrg.toLocaleString('id-ID'):'')+'.';
+  const judul=o.brand+': '+o.info.deskripsi.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase());
+  const pakaiGen=!!((L.hero&&L.hero.gen)||(L.slides||[]).some(x=>x.gen));
+  const css=['svg/svg.css','donat/donat.css','style.css','landing.css'].map(f=>`<link rel="stylesheet" href="${KIT}${f}?v=${VER}">`).join('\n');
+  const ico=`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20'%3E%3Cpath fill='%23${warna.slice(1)}' d='M12 10C7 5 4 14 12 17 20 14 17 5 12 10M12 22A8 8 0 0112 2 8 8 0 0112 22Z'/%3E%3C/svg%3E`;
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>${e(judul)}</title>
+<meta name="description" content="${e(desk)}">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="application-name" content="${e(o.brand)}">
+<meta name="theme-color" content="${warna}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="${e(o.brand)}">
+<meta property="og:title" content="${e(judul)}">
+<meta property="og:description" content="${e(desk)}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${e(judul)}">
+<meta name="twitter:description" content="${e(desk)}">
+<link rel="icon" type="image/svg+xml" href="${ico}">
+
+<\!-- Gaya: pustaka dulu; landing.css terakhir (setelah style.css) -->
+${css}
+</head>
+<body>
+
+<div id="modal" class="hide depan"></div>
+<div id="bawah" class="toast hide">info</div>
+
+<div id="panel-container"></div>
+<div id="main" class="main">
+<div id="header" class="header"></div>
+<main><div id="content" class="content"><noscript><p>Aktifkan JavaScript untuk melihat halaman ini. Demo: <a href="${e(L.demo+r.slug)}">${e((L.demo+r.slug).replace(/^https?:\/\//,''))}</a></p></noscript></div></main>
+<div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div>
+</div>
+
+<\!-- Kerangka DonatJS dan komponen bersama dari kit -->
+<script src="${KIT}donat/donat.js?v=${VER}" defer><\/script>
+<\!-- Data aplikasi: ${e(r.slug)}.data.js = isi katalog (tabel item); config.js = identitas, tema, dan struktur halaman -->
+<script src="${KIT}dataset.js?v=${VER}" defer><\/script>
+<script src="${e(r.slug)}.data.js?v=${av}" defer><\/script>
+<script src="config.js?v=${av}" defer><\/script>
+<script src="${KIT}svg/svg.data.js?v=${VER}" defer><\/script>
+<\!-- Router dan ikon -->
+<script src="${KIT}script.js?v=${VER}" defer><\/script>
+<script src="${KIT}svg/svg.js?v=${VER}" defer><\/script>
+${pakaiGen?`<\!-- Ilustrasi hero (hero.gen di config.js): WAJIB setelah config.js dan sebelum landing.js (data dulu, lalu pustaka) -->
+<script src="${GEN}gen.data.js?v=${GENV}" defer><\/script>
+<script src="${GEN}gen.js?v=${GENV}" defer><\/script>
+`:''}<\!-- Komponen bersama, lalu modul halaman (urutan penting: app.js sebelum landing.js) -->
+<script src="${KIT}app.js?v=${VER}" defer><\/script>
+<script src="${KIT}landing.js?v=${VER}" defer><\/script>
+
+</body>
+</html>
+`;
+}
+
 function halaman(urlCfg,urlDat,brand){
   const css=['svg/svg.css','donat/donat.css','style.css','landing.css'].map(f=>`<link rel="stylesheet" href="${KIT}${f}?v=${VER}">`).join('\n');
   const js=u=>`<script src="${u}" defer><\/script>`;
@@ -300,21 +366,12 @@ ${css}</head><body>
 <div id="modal" class="hide depan"></div><div id="bawah" class="toast hide">info</div><div id="panel-container"></div>
 <div id="main" class="main"><div id="header" class="header"></div><main><div id="content" class="content"></div></main>
 <div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div></div>
-${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].map(js).join('\n')}
+${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,GEN+'gen.data.js?v='+GENV,GEN+'gen.js?v='+GENV,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].map(js).join('\n')}
 </body></html>`;
 }
 
 let urls=[],last=null,tm=0;
 const blob=(t,m)=>{const u=URL.createObjectURL(new Blob([t],{type:m}));urls.push(u);return u};
-const RAS={};
-function raster(svg,cb){
-  const m=/viewBox="0 0 (\d+) (\d+)"/.exec(svg),W=/<linearGradient/.test(svg)?480:1400,H=Math.round(W*m[2]/m[1]);
-  const s=svg.replace(/ style="display:block[^"]*"/,'').replace('<svg ',`<svg width="${W}" height="${H}" `);
-  const im=new Image();
-  im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);let u='';try{u=c.toDataURL('image/png')}catch(e){}cb(u)};
-  im.onerror=()=>cb('');
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-}
 /* Pembaruan di tempat: landing.js merender lewat d.gebi('content').innerHTML, jadi iframe tidak perlu dimuat ulang.
    appLanding/appInfo dipegang landing.js lewat rujukan (var A = appLanding), maka isinya diganti pada objek yang sama.
    Hasilnya tanpa kilatan putih, tanpa lompat gulir. Bila iframe belum siap atau akses ditolak: kembali ke muat penuh. */
@@ -326,6 +383,7 @@ function perbarui(fr,o){
     const y=w.scrollY;
     w.eval(o.dat);                       /* dataset baru (modul niche) */
     gantiIsi(w.appInfo,o.info,w);gantiIsi(w.appLanding,o.land,w);
+    if(w.gen&&w.gen.hero)w.gen.hero(w.appLanding);   /* hero.gen -> foto penanda, diganti ilustrasi setelah render (gen.js) */
     w.landing.controller.landing();      /* render ulang #content, palet, gerak, slider */
     w.scrollTo(0,y);
     return true;
@@ -336,8 +394,6 @@ function tulisInfo(){
   $('info').textContent=(S.hero==='ilustrasi'&&!window.gen?'Generator ilustrasi (gen.js, gen.data.js) tidak ditemukan; memakai gambar bawaan. ':'')+r.slug+' · '+r.kelompok+(rows.length<10?' (hanya contoh; landing.data.js tidak ditemukan, pilih berkasnya di bawah)':'');
 }
 function render(){
-  const need=bangun().need;
-  if(need&&RAS[need]===undefined){RAS[need]='';raster(need,u=>{RAS[need]=u;render()});return}
   const o=bangun();last=o;
   const fr=$('pv');
   if(perbarui(fr,o)){tulisInfo();return}
@@ -380,9 +436,10 @@ $('acak').onclick=()=>{
   S.hero=pick(HERO);S.v=Math.random()*((window.gen&&gen.VARIAN)||18)|0;S.ipaket=pick(['otomatis','donat','bisnis','teknis']);segar();render();
 };
 $('salin').onclick=()=>{navigator.clipboard.writeText(JSON.stringify({niche:rows[S.i].slug,tema:last.land.tema,hero:Object.assign({},last.land.hero,last.land.hero.foto&&last.land.hero.foto.length>200?{foto:'(data URI ilustrasi)'}:{}),ilustrasi:S.hero==='ilustrasi'?{slug:rows[S.i].slug,varian:S.v}:undefined,gerak:last.land.gerak,ikon:{paket:S.ipaket,utama:last.land.logo,posisi:S.ipos,animasi:S.ianim,opasitas:S.opa}},null,1));$('info').textContent='Tema disalin.'};
-function unduh(nama,teks){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([teks],{type:'text/javascript'}));a.download=nama;a.click()}
+function unduh(nama,teks,tipe){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([teks],{type:tipe||'text/javascript'}));a.href=u;a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('dlcfg').onclick=()=>unduh('config.js',last.cfg);
 $('dldat').onclick=()=>unduh(rows[S.i].slug+'.data.js',last.dat);
+$('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dan '+rows[S.i].slug+'.data.js dalam satu folder.'};
 document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#bar [data-w]').forEach(x=>x.classList.toggle('on',x===b));
   $('pv').style.width=b.dataset.w;
@@ -397,8 +454,8 @@ function muatJs(daftar,cb){
   const u=daftar.shift();if(!u){cb(false);return}
   const s=document.createElement('script');s.src=u;s.onload=()=>cb(true);s.onerror=()=>muatJs(daftar,cb);document.head.appendChild(s);
 }
-const GEN_DI=['','svg/',KIT+'svg/'];
-function muatGen(cb){muatJs(GEN_DI.map(p=>p+'gen.data.js'),ok=>ok?muatJs(GEN_DI.map(p=>p+'gen.js'),cb):cb(false))}
+const GEN_DI=['','svg/',GEN];
+function muatGen(cb){muatJs(GEN_DI.map(p=>p+'gen.data.js?v='+GENV),ok=>ok?muatJs(GEN_DI.map(p=>p+'gen.js?v='+GENV),cb):cb(false))}
 
 /* ---- Drawer: komponen bersama kit (d.sidePanel). Kontrol dipindahkan, bukan dirender ulang,
    sehingga nilai dan event-nya tetap utuh saat drawer ditutup lalu dibuka lagi. ---- */
