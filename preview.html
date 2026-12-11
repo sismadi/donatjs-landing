@@ -248,7 +248,7 @@ function bangun(){
   const s1=slide(ic,r.kelompok,brand+', [[lebih rapi dan cepat.]]',kal+'.',[['Lihat fitur','#fitur'],['Pesan sekarang','{kontak}']]);
   const s2=slide(ic,'Tanpa server','Alur jelas dari awal [[sampai selesai.]]','Status bertahap, cetak, laporan, dan ekspor CSV sudah ada.',[['Lihat harga','#harga'],['Tanya jawab','#faq']]);
   if(S.hero==='split'){s1.ikonPos='ka';s2.ikonPos='kb'}
-  const GP={ikut:GERAK[S.kartu],mati:undefined,hero:{hero:'geser'},zoom:{hero:'zoom'},penuh:{hero:'geser',latar:'geser',teks:'geser',kartu:'angkat'}};
+  const GP={ikut:S.hero==='split'?GERAK[S.kartu]:Object.assign({},GERAK[S.kartu],{hero:'geser'}),mati:undefined,hero:{hero:'geser'},zoom:{hero:'zoom'},penuh:{hero:'geser',latar:'geser',teks:'geser',kartu:'angkat'}};
   let gerak=GP[S.gmode];if(gerak&&+S.kuat!==.3)gerak=Object.assign({},gerak,{kuat:+S.kuat});
   const land={merek:brand,demo:'https://app.donat.id/',kontak:'/kontak/',rpp:6,detik:9,logo:ic,ikonOpasitas:+S.opa,
    tema:{palet:S.palet,font:S.font,sudut:S.sudut,kartu:S.kartu},
