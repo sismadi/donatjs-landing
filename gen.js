@@ -157,7 +157,7 @@
         document.head.appendChild(st); heroGaya = true;
     };
     var hero = function(root) {
-        var A = window.appLanding, H = A && A.hero;
+        var A = window.appLanding || window.lpAktif, H = A && A.hero;   // lpAktif = konfigurasi mesin landing yang dipakai beranda.js (tanpa appLanding)
         if (!H || !root || root.nodeType !== 1 || !root.querySelectorAll) { return; }
         var l = root.matches('.lp-slide') ? [root] : Array.prototype.slice.call(root.querySelectorAll('.lp-slide'));
         l.forEach(function(el) {
@@ -204,7 +204,7 @@
     var tunda = 0, ambil = function(v, a, b) { return Math.max(a, Math.min(b, v)); };
     var jalan = function() {
         tunda = 0;
-        var A = window.appLanding, g = A && A.gerak, mode = g && g.hero, vh = window.innerHeight || document.documentElement.clientHeight;
+        var A = window.appLanding || window.lpAktif, g = A && A.gerak, mode = g && g.hero, vh = window.innerHeight || document.documentElement.clientHeight;
         var kurang = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, kuat = 0.3;
         if (g && g.kuat != null && isFinite(+g.kuat) && +g.kuat > 0) { kuat = ambil(+g.kuat, 0.05, 1); }
         Array.prototype.forEach.call(document.querySelectorAll('.lp-hero-gen'), function(box) {
