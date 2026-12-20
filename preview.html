@@ -88,6 +88,10 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
     <div><label for="gelap">Gelap foto <span id="gelapv"></span></label><input id="gelap" type="range" min="0" max="1" step="0.05" value="0.88"></div>
   </div>
 
+  <div class="row">
+    <div><label for="aksen">Aksen warna dan latar (aksen.js)</label><select id="aksen"></select></div>
+  </div>
+
   <div class="btns">
     <button id="acak">Acak kombinasi</button>
     <button id="salin">Salin tema (JSON)</button>
@@ -118,7 +122,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script src="https://kit.donat.id/svg/svg.js?v=2026-12-08f"></script>
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
-const VER='2026-12-08f', KIT='https://kit.donat.id/';
+const VER='2026-12-20b', KIT='https://kit.donat.id/';
 const GEN=KIT+'svg/';   /* generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit; versi mengikuti VER */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
    Palet baru di style.css (dan landing.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
@@ -167,6 +171,28 @@ const GD={st:['Baru','Diproses','Selesai'],ik:'database'};
 const NAMA=['Budi','Siti','Rahmat','Dewi','Agus','Maya'];
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 
+/* ---- Aksen warna dan latar gen.js: aksen.js dari kit (skrip biasa), dibaca dari appAksen / appAksenPalet di config.js.
+   Isi sama dengan learn, shop, dan demo kit. laut = aksen asli aksen.js, maka kosong; palet lain mengikuti --pColor dan --pDarkColor. ---- */
+const AKS_PALET={laut:{},
+ hutan:{biru:'var(--pColor)',navy:'var(--pDarkColor)',emas:'#f2c14e',langit:'#4fb3bf',hijau:'#9bd36a',indigo:'#5b6fc9'},
+ senja:{biru:'var(--pColor)',navy:'var(--pDarkColor)',emas:'#fcd34d',langit:'#38a3c4',hijau:'#5aa469',indigo:'#7c5cbf'},
+ anggur:{biru:'var(--pColor)',navy:'var(--pDarkColor)',emas:'#f4c95d',langit:'#5bb5d9',hijau:'#58b28a',indigo:'#6366d1'},
+ batu:{biru:'var(--pColor)',navy:'var(--pDarkColor)',emas:'#f2b544',langit:'#4fa3d1',hijau:'#4fa57a',indigo:'#6b73c9'},
+ mawar:{biru:'var(--pColor)',navy:'var(--pDarkColor)',emas:'#f6c453',langit:'#4fb0c6',hijau:'#58b08a',indigo:'#7c6bd6'},
+ emas:{biru:'var(--pColor)',navy:'var(--pDarkColor)',emas:'#f7d58b',langit:'#5fb3c9',hijau:'#6a9e5b',indigo:'#6b5b95'}};
+const AKS={
+ ilustrasi:{benda:'aksen',latar:['var(--pColor)','var(--pDarkColor)'],lapisan:false,bulat:false,kilau:true},
+ latar:[
+  {pada:'body',gen:'b-don',ukuran:380,posisi:{kanan:-120,atas:-120},opasitas:.14,putar:160},
+  {pada:'body',gen:'b-don',ukuran:120,posisi:{kanan:'6%',bawah:'8%'},opasitas:.14},
+  {pada:'.lp-slider',gen:'b-don',ukuran:230,posisi:{kanan:-70,atas:-70},opasitas:.4,depan:true},
+  {pada:'.card.aksen',gen:['b-gra','b-don','b-pie'],ukuran:40,posisi:{kanan:14,bawah:8},opasitas:.55}]};
+/* gradien latar ilustrasi hero selalu mengikuti tema (sama dengan style.css learn dan shop) */
+const AKS_CSS='.lp-hero-gen svg.gen-svg linearGradient stop:first-child{stop-color:var(--pColor)!important}.lp-hero-gen svg.gen-svg linearGradient stop:last-child{stop-color:var(--pDarkColor)!important}';
+const aksenCfg=()=>S.aksen==='mati'?'':`\n// Warna aksen dan latar gen.js (aksen.js dari kit); hapus blok ini dan baris aksen.js di index.html untuk kembali polos, atau buka dengan ?polos\nvar appAksenPalet = ${JSON.stringify(AKS_PALET)};\nvar appAksen = ${JSON.stringify(AKS)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`;
+const aksenCss=()=>S.aksen==='mati'?'':`<style id="aksen-grad">${AKS_CSS}</style>\n`;
+const aksenJs=()=>S.aksen==='mati'?[]:[KIT+'aksen.js?v='+VER];
+
 /* ---- Sumber 127 niche: landing.data.js yang sudah ada di proyek ---- */
 window._T=(h,r)=>{const k=h.split('|');return r.map(a=>Object.fromEntries(k.map((x,i)=>[x,a[i]])))};
 let rows=[
@@ -189,7 +215,7 @@ function muat(daftar,cb){
 
 /* ---- State dan kontrol ---- */
 const $=id=>document.getElementById(id);
-const S={i:0,palet:'laut',font:'sans',sudut:'bulat',kartu:'garis',hero:'ilustrasi',vp:'100%',gmode:'ikut',kuat:.3,foto:'',tinggi:'',gelap:'',v:0,ipaket:'otomatis',ikon:'donat',ipos:'auto',ianim:'',opa:.12,harga:399000};
+const S={i:0,palet:'laut',font:'sans',sudut:'bulat',kartu:'garis',hero:'ilustrasi',vp:'100%',gmode:'ikut',kuat:.3,foto:'',tinggi:'',gelap:'',v:0,ipaket:'otomatis',ikon:'donat',ipos:'auto',ianim:'',opa:.12,harga:399000,aksen:'ya'};
 const GM={ikut:'Ikut gaya kartu',mati:'Mati',hero:'Hero geser',zoom:'Hero zoom',penuh:'Penuh (hero, latar, teks, kartu)'};
 const okMono=(s,k)=>s==='tajam'&&k!=='bayangan';
 
@@ -211,6 +237,7 @@ function segar(){
   opsi($('ipaket'),Object.keys(IKP),S.ipaket,IKP);
   opsi($('ikon'),IKON_PILIH,S.ikon);
   opsi($('ipos'),Object.keys(IPOS),S.ipos,IPOS);
+  opsi($('aksen'),['ya','mati'],S.aksen,{ya:'Aktif',mati:'Mati'});
   opsi($('ianim'),Object.keys(IANIM),S.ianim,IANIM);
   opsi($('ilv'),Array.from({length:(window.gen&&gen.VARIAN)||18},(_, i)=>String(i)),String(S.v),Object.fromEntries(Array.from({length:18},(_, i)=>[String(i),i?'Varian '+i:'Bawaan'])));
   $('ilw').style.display=S.hero==='ilustrasi'?'grid':'none';
@@ -283,7 +310,7 @@ function bangun(){
     land.slides.forEach(x=>{if('ikonPos' in x)x.ikonPos=S.ipos});
   }
   if(S.ianim)land.ikonAnimasi=S.ianim;
-  const cfg=`/* config.js - ${brand} · ${r.slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n`;
+  const cfg=`/* config.js - ${brand} · ${r.slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${aksenCfg()}`;
   const dat=`// ${r.slug}.data.js - tabel katalog ${brand}\nvar datasetVersi = "${VER}";\n\nvar dataset = {\n  item: _T("slug|nama|kelompok|deskripsi", ${JSON.stringify(items)})\n};\n`;
   return {cfg,dat,info,land,brand};
 }
@@ -323,7 +350,7 @@ function indexHtml(o){
 
 <\!-- Gaya: pustaka dulu; landing.css terakhir (setelah style.css) -->
 ${css}
-</head>
+${aksenCss()}</head>
 <body>
 
 <div id="modal" class="hide depan"></div>
@@ -352,7 +379,9 @@ ${pakaiGen?`<\!-- Ilustrasi hero (hero.gen di config.js): WAJIB setelah config.j
 `:''}<\!-- Komponen bersama, lalu modul halaman (urutan penting: app.js sebelum landing.js) -->
 <script src="${KIT}app.js?v=${VER}" defer><\/script>
 <script src="${KIT}landing.js?v=${VER}" defer><\/script>
-
+${S.aksen==='mati'?'':`<\!-- Aksen warna dan latar gen.js: komponen bersama kit (skrip biasa, dibaca dari appAksen di config.js); paling akhir, setelah gen.js dan landing.js -->
+<script src="${KIT}aksen.js?v=${VER}" defer><\/script>
+`}
 </body>
 </html>
 `;
@@ -362,11 +391,11 @@ function halaman(urlCfg,urlDat,brand){
   const css=['svg/svg.css','donat/donat.css','style.css','landing.css'].map(f=>`<link rel="stylesheet" href="${KIT}${f}?v=${VER}">`).join('\n');
   const js=u=>`<script src="${u}" defer><\/script>`;
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${brand.replace(/</g,'&lt;')}</title>
-${css}</head><body>
+${css}${aksenCss()}</head><body>
 <div id="modal" class="hide depan"></div><div id="bawah" class="toast hide">info</div><div id="panel-container"></div>
 <div id="main" class="main"><div id="header" class="header"></div><main><div id="content" class="content"></div></main>
 <div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div></div>
-${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,GEN+'gen.data.js?v='+VER,GEN+'gen.js?v='+VER,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].map(js).join('\n')}
+${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,GEN+'gen.data.js?v='+VER,GEN+'gen.js?v='+VER,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].concat(aksenJs()).map(js).join('\n')}
 </body></html>`;
 }
 
@@ -380,11 +409,16 @@ function perbarui(fr,o){
   try{
     const w=fr.contentWindow;
     if(!fr.dataset.siap||!w||!w.appLanding||!w.appInfo||!w.landing||!w.d||!w.d.gebi('content')||!w.d.gebi('content').firstChild)return false;
+    if(S.aksen!=='mati'&&!w.aksen)return false;   /* aksen baru diaktifkan: perlu muat penuh agar config dan aksen.js ikut */
     const y=w.scrollY;
     w.eval(o.dat);                       /* dataset baru (modul niche) */
     gantiIsi(w.appInfo,o.info,w);gantiIsi(w.appLanding,o.land,w);
     if(w.gen&&w.gen.hero)w.gen.hero(w.appLanding);   /* hero.gen -> foto penanda, diganti ilustrasi setelah render (gen.js) */
     w.landing.controller.landing();      /* render ulang #content, palet, gerak, slider */
+    if(w.aksen){                         /* aksen.js membaca window.appAksen; warna mengikuti palet yang baru */
+      if(S.aksen==='mati'){w.aksen.destroy();const g=w.document.getElementById('aksen-grad');if(g)g.remove()}
+      else{if(w.appAksen)w.appAksen.warna=(w.appAksenPalet||{})[o.land.tema.palet]||{};w.aksen.init()}
+    }
     w.scrollTo(0,y);
     return true;
   }catch(e){return false}
@@ -418,6 +452,7 @@ $('ilacak').onclick=()=>{S.v=(S.v+1)%((window.gen&&gen.VARIAN)||18);segar();rend
 $('ipaket').onchange=e=>{S.ipaket=e.target.value;segar();tunda()};
 $('ikon').onchange=e=>{S.ikon=e.target.value;tunda()};
 $('ipos').onchange=e=>{S.ipos=e.target.value;tunda()};
+$('aksen').onchange=e=>{S.aksen=e.target.value;tunda()};
 $('ianim').onchange=e=>{S.ianim=e.target.value;tunda()};
 $('opa').oninput=e=>{S.opa=+e.target.value;$('opav').textContent=S.opa;tunda()};
 $('gmode').onchange=e=>{S.gmode=e.target.value;tunda()};
