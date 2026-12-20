@@ -119,7 +119,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
 const VER='2026-12-08f', KIT='https://kit.donat.id/';
-const GEN='https://web.donat.id/', GENV='2026-12-10b';   /* generator ilustrasi: gen.data.js lalu gen.js (kit.donat.id belum memuatnya); GENV = versi gen, naikkan tiap gen.js diunggah */
+const GEN=KIT+'svg/';   /* generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit; versi mengikuti VER */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
    Palet baru di style.css (dan landing.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
 const PAL={
@@ -242,7 +242,7 @@ function bangun(){
   const st=r.status?r.status.split('|').map(x=>x.trim()).filter(Boolean):g.st,pre=(r.nama.charAt(0)||'A').toUpperCase()+'-';
   const b=Math.max(0,+S.harga||0),pk=[b,Math.round(b*2.5/1000)*1000,b*8];
   const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:PAL[S.palet].d,[st[2]]:'#2e9e5b'}};
-  /* ilustrasi dirender di halaman lewat <img data-gen="slug/varian/mode"> (https://web.donat.id/gen.js); tanpa raster PNG base64. Foto URL/berkas tetap lewat hero.foto */
+  /* ilustrasi dirender di halaman lewat <img data-gen="slug/varian/mode"> (https://kit.donat.id/svg/gen.js); tanpa raster PNG base64. Foto URL/berkas tetap lewat hero.foto */
   const src=S.foto?{foto:S.foto}:{gen:r.slug+'/'+S.v+'/scene'};
   const slide=(art,pill,judul,teks,tb,x)=>Object.assign({kelas:'v0',art,pill,judul,teks,fotoAlt:'Ilustrasi '+brand,tombol:tb},x||{});
   const s1=slide(ic,r.kelompok,brand+', [[lebih rapi dan cepat.]]',kal+'.',[['Lihat fitur','#fitur'],['Pesan sekarang','{kontak}']]);
@@ -347,8 +347,8 @@ ${css}
 <script src="${KIT}script.js?v=${VER}" defer><\/script>
 <script src="${KIT}svg/svg.js?v=${VER}" defer><\/script>
 ${pakaiGen?`<\!-- Ilustrasi hero (hero.gen di config.js): WAJIB setelah config.js dan sebelum landing.js (data dulu, lalu pustaka) -->
-<script src="${GEN}gen.data.js?v=${GENV}" defer><\/script>
-<script src="${GEN}gen.js?v=${GENV}" defer><\/script>
+<script src="${GEN}gen.data.js?v=${VER}" defer><\/script>
+<script src="${GEN}gen.js?v=${VER}" defer><\/script>
 `:''}<\!-- Komponen bersama, lalu modul halaman (urutan penting: app.js sebelum landing.js) -->
 <script src="${KIT}app.js?v=${VER}" defer><\/script>
 <script src="${KIT}landing.js?v=${VER}" defer><\/script>
@@ -366,7 +366,7 @@ ${css}</head><body>
 <div id="modal" class="hide depan"></div><div id="bawah" class="toast hide">info</div><div id="panel-container"></div>
 <div id="main" class="main"><div id="header" class="header"></div><main><div id="content" class="content"></div></main>
 <div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div></div>
-${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,GEN+'gen.data.js?v='+GENV,GEN+'gen.js?v='+GENV,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].map(js).join('\n')}
+${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,GEN+'gen.data.js?v='+VER,GEN+'gen.js?v='+VER,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].map(js).join('\n')}
 </body></html>`;
 }
 
@@ -449,13 +449,13 @@ $('berkas').onchange=e=>{
   f.text().then(t=>{try{(0,eval)(t);rows=gabung();S.i=0;isiNiche();render()}catch(x){$('info').textContent='Berkas tidak terbaca: '+x.message}});
 };
 
-/* ---- Generator ilustrasi: gen.data.js lalu gen.js (sebelahnya, svg/, atau kit) ---- */
+/* ---- Generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit ---- */
 function muatJs(daftar,cb){
   const u=daftar.shift();if(!u){cb(false);return}
   const s=document.createElement('script');s.src=u;s.onload=()=>cb(true);s.onerror=()=>muatJs(daftar,cb);document.head.appendChild(s);
 }
-const GEN_DI=['','svg/',GEN];
-function muatGen(cb){muatJs(GEN_DI.map(p=>p+'gen.data.js?v='+GENV),ok=>ok?muatJs(GEN_DI.map(p=>p+'gen.js?v='+GENV),cb):cb(false))}
+const GEN_DI=[GEN];
+function muatGen(cb){muatJs(GEN_DI.map(p=>p+'gen.data.js?v='+VER),ok=>ok?muatJs(GEN_DI.map(p=>p+'gen.js?v='+VER),cb):cb(false))}
 
 /* ---- Drawer: komponen bersama kit (d.sidePanel). Kontrol dipindahkan, bukan dirender ulang,
    sehingga nilai dan event-nya tetap utuh saat drawer ditutup lalu dibuka lagi. ---- */

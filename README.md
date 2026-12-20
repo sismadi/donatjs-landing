@@ -33,5 +33,6 @@ Opsi ini hanya aktif setelah `kit/landing.js`, `kit/landing.css`, `kit/script.js
 
 - Pratinjau memakai `srcdoc` dan `data:` URI untuk `config.js` dan data. Ini sengaja: `blob:` diblokir di dalam iframe saat halaman dibuka dari `file://`.
 - Versi kit diatur lewat parameter `?v=2026-12-08f` di `index.html` dan konstanta `VER` di `preview.html`. Naikkan keduanya bersamaan setelah kit diperbarui, agar cache browser tidak memakai berkas lama.
+- Generator ilustrasi (`gen.js`, `gen.data.js`, `gen.html`) sudah dipindahkan ke `kit/svg/` dan dimuat dari `https://kit.donat.id/svg/`. Pratinjau memakai `VER` yang sama dengan kit; tidak ada lagi `GENV`. `gen1.js` dan `gen2.js` (versi lama) dihapus.
 - Generator massal (`generate.js`, `check.js`) dan folder contoh `niches/` sudah dihapus. Pratinjau menggantikan fungsinya dan membaca langsung dari `landing.data.js`.
 - Tampilan visual belum diuji di lingkungan penyusunan (jaringan ke `kit.donat.id` terbatas). Periksa satu sampel tiap palet di browser Anda.
