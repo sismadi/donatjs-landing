@@ -105,6 +105,8 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
     <button id="dlidx">Unduh index.html</button>
     <button id="dlog">Unduh og.png (1200x630)</button>
     <button id="dlseo">Unduh HTML SEO (1 berkas)</button>
+    <button id="dlrobots">Unduh robots.txt</button>
+    <button id="dlmap">Unduh sitemap.xml</button>
   </div>
   <div id="info"></div>
   <details id="editisi" style="margin-top:10px">
@@ -494,6 +496,17 @@ function unduh(nama,teks,tipe){const a=document.createElement('a'),u=URL.createO
 $('dlcfg').onclick=()=>unduh('config.js',last.cfg);
 $('dldat').onclick=()=>unduh(rows[S.i].slug+'.data.js',last.dat);
 $('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dan '+rows[S.i].slug+'.data.js dalam satu folder.'};
+/* robots.txt & sitemap.xml untuk niche yang dipilih; keduanya ditaruh di akar domain */
+const petaSitus=()=>new URL('/sitemap.xml',seoMeta(last).url).href;
+$('dlrobots').onclick=()=>{
+  unduh('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+petaSitus()+'\n','text/plain');
+  $('info').textContent='robots.txt diunduh ('+rows[S.i].slug+'): taruh di akar domain bersama sitemap.xml.';
+};
+$('dlmap').onclick=()=>{
+  const url=seoMeta(last).url.replace(/&/g,'&amp;').replace(/</g,'&lt;'),t=new Date(),dua=n=>String(n).padStart(2,'0');
+  unduh('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>'+url+'</loc>\n    <lastmod>'+t.getFullYear()+'-'+dua(t.getMonth()+1)+'-'+dua(t.getDate())+'</lastmod>\n  </url>\n</urlset>\n','application/xml');
+  $('info').textContent='sitemap.xml diunduh: '+seoMeta(last).url;
+};
 document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#bar [data-w]').forEach(x=>x.classList.toggle('on',x===b));
   $('pv').style.width=b.dataset.w;
