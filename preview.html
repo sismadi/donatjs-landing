@@ -480,7 +480,7 @@ $('foto').oninput=e=>{S.foto=e.target.value.trim();tunda()};
 $('berkasfoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.foto=r.result;$('foto').value='(berkas: '+f.name+')';if(S.hero!=='foto'){S.hero='foto';segar()}render()};r.readAsDataURL(f)};
 $('tinggi').oninput=e=>{S.tinggi=e.target.value;tunda()};
 $('gelap').oninput=e=>{S.gelap=e.target.value;$('gelapv').textContent=S.gelap;tunda()};
-$('niche').onchange=e=>{S.i=+e.target.value;tunda()};
+$('niche').onchange=e=>{hentikanPantau();S.i=+e.target.value;tunda()};
 $('cari').oninput=e=>isiNiche(e.target.value);
 $('brand').oninput=e=>{S.brand=e.target.value.trim();tunda()};
 $('harga').oninput=e=>{S.harga=e.target.value;tunda()};
@@ -637,6 +637,15 @@ function sama(a,b){
 }
 const salinan=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
 /* lama = dari berkas, a = bangun saat dibuka, b = bangun sekarang */
+/* padanan x di daftar: tipe/nama dan id sama; tanpa id = urutan yang sama.
+   Bila jenis itu hanya satu di kedua daftar, id boleh berbeda. */
+function pasangan(daftar,lama,x){
+  const jenis=y=>y.tipe||y.nama,sejenis=l=>l.filter(y=>jenis(y)===jenis(x));
+  const d=sejenis(daftar),l=sejenis(lama);
+  if(d.length===1&&l.length===1)return d[0];
+  if(x.id)return d.find(y=>y.id===x.id);
+  return d.filter(y=>!y.id)[l.filter(y=>!y.id).indexOf(x)];
+}
 function gabung3(lama,a,b){
   if(sama(a,b))return salinan(lama);
   const obj=x=>x&&typeof x==='object';
@@ -644,7 +653,10 @@ function gabung3(lama,a,b){
   if(Array.isArray(b)){
     const id=x=>x&&(x.tipe||x.nama);
     if(b.every(id)&&lama.every(id))   /* bagian dan paket dicocokkan menurut tipe atau nama, jadi urutan dan penghapusan tetap */
-      return lama.map(x=>{const f=y=>id(y)===id(x),p=a.find(f),q=b.find(f);return p&&q?gabung3(x,p,q):salinan(x)});
+      return lama.map(x=>{
+        const p=pasangan(a,lama,x),q=pasangan(b,lama,x);
+        return p&&q?gabung3(x,p,q):salinan(x);
+      });
     if(lama.length!==b.length||a.length!==b.length)return salinan(b);
     return b.map((x,i)=>gabung3(lama[i],a[i],x));
   }
@@ -717,18 +729,49 @@ function pakaiKonfig(i,info,L,aksen,dat){
 }
 /* berkas dijalankan di lingkup fungsi; hanya variabel yang dikenal diambil */
 const baca=t=>new Function('_T',t+'\n;return {info:typeof appInfo!=="undefined"?appInfo:null,land:typeof appLanding!=="undefined"?appLanding:null,aksen:typeof appAksen!=="undefined"?{palet:typeof appAksenPalet!=="undefined"?appAksenPalet:{},atur:appAksen}:null,data:typeof dataset!=="undefined"?dataset:null}')(window._T);
-$('bukacfg').onclick=()=>$('berkascfg').click();
-$('berkascfg').onchange=async e=>{
-  const files=[...e.target.files];e.target.value='';
+/* Buka berkas; bila peramban mendukung (Chrome, Edge), berkas dipantau dan pratinjau ikut berubah setelah disimpan. */
+let pantauan=0;
+const hentikanPantau=()=>{clearInterval(pantauan);pantauan=0};
+async function bukaBerkas(files){
   try{
     let c=null,teksCfg='',dat='';
     for(const f of files){const t=await f.text(),x=baca(t);if(x.land){c=x;teksCfg=t}else if(x.data&&x.data.item)dat=t}
     if(!c)throw new Error('pilih config.js (boleh sekaligus dengan <slug>.data.js)');
-    const i=cariNiche(teksCfg,c.info||{},c.land);
+    let i=cariNiche(teksCfg,c.info||{},c.land);
+    const asing=i<0;
+    if(asing)i=S.i;   /* config buatan sendiri: pakai niche yang sedang aktif */
     pakaiKonfig(i,c.info,c.land,c.aksen,dat);
-    $('info').textContent='Konfigurasi '+rows[i].slug+' dibuka'+(dat?' beserta datanya':'')+'. Ubah kontrol atau isi, lalu unduh.';
-  }catch(x){$('info').textContent='Gagal membuka: '+x.message}
+    $('info').textContent=(asing?'Konfigurasi dibuka (niche tidak dikenali, dasar: '+rows[i].slug+')':'Konfigurasi '+rows[i].slug+' dibuka')+(dat?' beserta datanya':'. Sertakan *.data.js agar katalog sesuai')+'.';
+    return true;
+  }catch(x){$('info').textContent='Gagal membuka: '+x.message;return false}
+}
+function pantau(handles){
+  let cap='',sibuk=false;
+  const cek=async()=>{
+    if(sibuk)return;sibuk=true;
+    try{
+      const files=await Promise.all(handles.map(h=>h.getFile()));
+      const baru=files.map(f=>f.lastModified+':'+f.size).join('|');
+      if(baru!==cap){
+        cap=baru;
+        if(await bukaBerkas(files))$('info').textContent+=' Dipantau: simpan berkas untuk memperbarui ('+new Date().toLocaleTimeString('id-ID')+').';
+      }
+    }catch(x){hentikanPantau();$('info').textContent='Pemantauan berhenti: '+x.message+'. Unggah ulang berkasnya.'}
+    sibuk=false;
+  };
+  cek();pantauan=setInterval(cek,1000);
+}
+$('bukacfg').onclick=async()=>{
+  hentikanPantau();
+  if(window.showOpenFilePicker){
+    try{
+      pantau(await window.showOpenFilePicker({multiple:true,types:[{description:'JavaScript',accept:{'text/javascript':['.js']}}]}));
+      return;
+    }catch(x){if(x.name==='AbortError')return}
+  }
+  $('berkascfg').click();
 };
+$('berkascfg').onchange=e=>{const files=[...e.target.files];e.target.value='';bukaBerkas(files)};
 $('editisi').ontoggle=()=>{if($('editisi').open)$('isi').value=JSON.stringify({appInfo:last.info,appLanding:last.land},null,2)};
 $('terapkan').onclick=()=>{
   try{
