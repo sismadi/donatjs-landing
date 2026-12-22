@@ -92,12 +92,17 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
     <div><label for="aksen">Aksen warna dan latar (aksen.js)</label><select id="aksen"></select></div>
   </div>
 
+  <label for="situs">URL situs (untuk canonical dan og:image)</label>
+  <input id="situs" type="url" value="https://web.donat.id/">
+
   <div class="btns">
     <button id="acak">Acak kombinasi</button>
     <button id="salin">Salin tema (JSON)</button>
     <button id="dlcfg">Unduh config.js</button>
     <button id="dldat">Unduh data.js</button>
     <button id="dlidx">Unduh index.html</button>
+    <button id="dlog">Unduh og.png (1200x630)</button>
+    <button id="dlseo">Unduh HTML SEO (1 berkas)</button>
   </div>
   <div id="info"></div>
   <input type="file" id="berkas" accept=".js" style="display:none;margin-top:8px">
@@ -473,7 +478,7 @@ $('acak').onclick=()=>{
   S.hero=pick(HERO);S.v=Math.random()*((window.gen&&gen.VARIAN)||18)|0;S.ipaket=pick(['otomatis','donat','bisnis','teknis']);segar();render();
 };
 $('salin').onclick=()=>{navigator.clipboard.writeText(JSON.stringify({niche:rows[S.i].slug,tema:last.land.tema,hero:Object.assign({},last.land.hero,last.land.hero.foto&&last.land.hero.foto.length>200?{foto:'(data URI ilustrasi)'}:{}),ilustrasi:S.hero==='ilustrasi'?{slug:rows[S.i].slug,varian:S.v}:undefined,gerak:last.land.gerak,ikon:{paket:S.ipaket,utama:last.land.logo,posisi:S.ipos,animasi:S.ianim,opasitas:S.opa}},null,1));$('info').textContent='Tema disalin.'};
-function unduh(nama,teks,tipe){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([teks],{type:tipe||'text/javascript'}));a.href=u;a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function unduh(nama,teks,tipe){const a=document.createElement('a'),u=URL.createObjectURL(teks instanceof Blob?teks:new Blob([teks],{type:tipe||'text/javascript'}));a.href=u;a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('dlcfg').onclick=()=>unduh('config.js',last.cfg);
 $('dldat').onclick=()=>unduh(rows[S.i].slug+'.data.js',last.dat);
 $('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dan '+rows[S.i].slug+'.data.js dalam satu folder.'};
@@ -484,6 +489,128 @@ document.querySelectorAll('#bar [data-w]').forEach(b=>b.onclick=()=>{
 $('berkas').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{try{(0,eval)(t);rows=gabung();S.i=0;isiNiche();render()}catch(x){$('info').textContent='Berkas tidak terbaca: '+x.message}});
+};
+
+/* ---- SEO: URL halaman, ringkasan, HTML tunggal, dan gambar og:image ---- */
+const OG_W=1200, OG_H=630;
+const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const rupiah=n=>'Rp'+(+n).toLocaleString('id-ID');
+/* potong pada batas kata agar judul dan deskripsi tidak terpenggal di hasil pencarian */
+function potong(t,n){if(t.length<=n)return t;const s=t.slice(0,n-1);return s.slice(0,s.lastIndexOf(' ')).replace(/[\s,.:;]+$/,'')+'…'}
+function seoMeta(o){
+  const slug=rows[S.i].slug,L=o.land;
+  let dasar=$('situs').value.trim()||'https://web.donat.id/';
+  if(!/^https?:\/\//i.test(dasar))dasar='https://'+dasar;
+  const url=dasar.replace(/\/*$/,'/')+slug+'/';
+  const paket=(L.bagian.find(b=>b.tipe==='harga')||{paket:[]}).paket,hrg=paket.map(p=>p.harga).filter(h=>h>0);
+  const judul=[o.brand+': Aplikasi Web Tanpa Server',o.brand+': Aplikasi Web',o.brand].find(t=>t.length<=60)||potong(o.brand,60);
+  const ekor=hrg.length?' Tanpa server, mulai '+rupiah(Math.min(...hrg))+'.':' Aplikasi web tanpa server.';
+  const desk=potong(o.info.deskripsi,155-ekor.length)+ekor;
+  return {slug,url,gambar:url+'og.png',judul,desk,paket,hrg};
+}
+
+/* Isi statis untuk mesin pencari, diambil dari appLanding yang sama dengan yang dirender landing.js (yang lalu menggantinya). */
+function isiStatis(o){
+  const L=o.land,slug=rows[S.i].slug;
+  const teks=t=>esc(String(t==null?'':t).replace(/\[\[|\]\]/g,'').replace(/\{harga\}/g,rupiah(Math.min(...seoMeta(o).hrg,Infinity))));
+  const href=u=>esc(String(u).replace('{kontak}',L.kontak).replace('{demo}',L.demo));
+  const tombol=a=>'<p class="seo-tb">'+(a||[]).map(([t,u])=>`<a href="${href(u)}">${teks(t)}</a>`).join(' ')+'</p>';
+  const kepala=b=>`<h2>${teks(b.judul)}</h2>`+(b.teks?`<p>${teks(b.teks)}</p>`:'');
+  const s=L.slides[0];
+  let h=`<header class="seo-hero"><p>${teks(s.pill)}</p><h1>${teks(s.judul)}</h1><p>${teks(s.teks)}</p>${tombol(s.tombol)}</header>`;
+  L.bagian.forEach(b=>{
+    let isi='';
+    if(b.tipe==='kartu')isi=kepala(b)+b.item.map(x=>`<h3>${teks(x.judul)}</h3><p>${teks(x.teks)}</p>`).join('');
+    else if(b.tipe==='sim')isi=kepala(b)+`<p><a href="${href(L.demo+slug)}">Coba demo ${teks(o.brand)}</a></p>`;
+    else if(b.tipe==='katalog'){
+      /* hanya nama modul: deskripsi bawaan yang sama berulang tidak menambah nilai */
+      const d={};(0,eval)('(function(_T){'+o.dat+';return dataset})')(window._T).item.forEach(x=>(d[x.kelompok]=d[x.kelompok]||[]).push(x.nama));
+      isi=kepala(b)+Object.keys(d).map(k=>`<h3>${teks(k)}</h3><ul>${d[k].map(n=>`<li>${teks(n)}</li>`).join('')}</ul>`).join('');
+    }
+    else if(b.tipe==='harga')isi=kepala(b)+b.paket.map(p=>`<h3>Paket ${teks(p.nama)}: ${rupiah(p.harga)}</h3><p>${teks(p.ket)}</p><ul>${p.isi.filter(x=>x[1]).map(x=>`<li>${teks(x[0])}</li>`).join('')}</ul>${tombol([p.tombol])}`).join('')+(b.catatan?`<p>${teks(b.catatan)}</p>`:'');
+    else if(b.tipe==='faq')isi=kepala(b)+b.item.map(([q,a])=>`<h3>${teks(q)}</h3><p>${teks(a)}</p>`).join('');
+    else if(b.tipe==='cta')isi=kepala(b)+tombol(b.tombol);
+    if(isi)h+=`\n<section${b.id?` id="${esc(b.id)}"`:''}>${isi}</section>`;
+  });
+  return `<div class="seo">\n${h}\n</div>`;
+}
+
+/* Satu berkas: <head> SEO lengkap, isi statis, config dan data ditanam. Kit (CSS/JS) tetap dari kit.donat.id. */
+function htmlSeo(o){
+  const m=seoMeta(o),L=o.land,p=PAL[S.palet];
+  let h=indexHtml(o);
+  const ganti=(re,isi)=>{if(!re.test(h))throw new Error('Pola index.html berubah: '+re);h=h.replace(re,()=>isi)};
+  const ld={'@context':'https://schema.org','@type':'SoftwareApplication',name:o.brand,description:m.desk,url:m.url,image:m.gambar,inLanguage:'id',applicationCategory:'BusinessApplication',operatingSystem:'Web'};
+  if(m.hrg.length)ld.offers={'@type':'AggregateOffer',priceCurrency:'IDR',lowPrice:Math.min(...m.hrg),highPrice:Math.max(...m.hrg),offerCount:m.hrg.length};
+  const meta=(a,n,v)=>`<meta ${a}="${n}" content="${esc(v)}">`;
+  ganti(/<title>[\s\S]*?<\/title>\n<meta name="description"[^\n]*/,`<title>${esc(m.judul)}</title>\n${meta('name','description',m.desk)}\n<link rel="canonical" href="${esc(m.url)}">`);
+  ganti(/<meta property="og:title"[\s\S]*?<meta name="twitter:description"[^\n]*/,[
+    meta('property','og:title',m.judul),meta('property','og:description',m.desk),meta('property','og:url',m.url),
+    meta('property','og:image',m.gambar),meta('property','og:image:type','image/png'),meta('property','og:image:width',OG_W),meta('property','og:image:height',OG_H),meta('property','og:image:alt',o.brand),
+    meta('name','twitter:card','summary_large_image'),meta('name','twitter:title',m.judul),meta('name','twitter:description',m.desk),meta('name','twitter:image',m.gambar)].join('\n'));
+  ganti(/<\/head>/,`<style>.seo{max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.6}.seo h1{color:${p.d};line-height:1.2}.seo h2{color:${p.d};margin-top:32px}.seo a{color:${p.d}}.seo-tb a{display:inline-block;margin:0 12px 8px 0;font-weight:600}</style>\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}<\/script>\n</head>`);
+  ganti(/<noscript>[\s\S]*?<\/noscript>/,isiStatis(o));
+  /* Skrip sinkron di akhir <body> dengan urutan sama: data dan config ditanam, jadi tidak boleh memakai defer. */
+  const tanam=js=>'<script>\n'+js.replace(/<\/(script)/gi,'<\\/$1').replace(/<!--/g,'<\\!--')+'<\/script>';
+  ganti(new RegExp('<script src="'+m.slug+'\\.data\\.js[^"]*" defer><\\/script>'),tanam(o.dat));
+  ganti(/<script src="config\.js[^"]*" defer><\/script>/,tanam(o.cfg));
+  ganti(/<\!-- Data aplikasi:[^\n]*-->/,'<\!-- Data aplikasi dan konfigurasi ditanam di berkas ini -->');
+  return h.replace(/(<script src="[^"]*") defer>/g,'$1>');
+}
+
+/* ---- og:image PNG 1200x630 ---- */
+const muatGambar=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});
+/* ilustrasi hero yang sedang tampil di pratinjau; warna CSS disalin ke atribut agar tetap ada di luar halaman */
+function ilustrasiPratinjau(){
+  try{
+    const doc=$('pv').contentDocument,w=doc.defaultView,asal=doc.querySelector('.lp-hero-gen svg.gen-svg')||doc.querySelector('.lp-slider svg.gen-svg');
+    if(!asal)return null;
+    const salin=asal.cloneNode(true),a=[asal,...asal.querySelectorAll('*')],b=[salin,...salin.querySelectorAll('*')];
+    a.forEach((el,i)=>{const c=w.getComputedStyle(el);['fill','stroke','stroke-width','stop-color','stop-opacity','opacity','fill-opacity'].forEach(k=>{const v=c.getPropertyValue(k);if(v)b[i].style.setProperty(k,v.replace(/url\("[^#]*(#[^"]+)"\)/,'url($1)'))})});
+    const vb=(asal.getAttribute('viewBox')||'0 0 1200 630').split(/[\s,]+/).map(Number);
+    salin.setAttribute('xmlns','http://www.w3.org/2000/svg');salin.setAttribute('width',vb[2]);salin.setAttribute('height',vb[3]);
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(salin));
+  }catch(e){return null}
+}
+function baris(x,t,lebar,maks){
+  const out=[];let s='';
+  t.split(/\s+/).forEach(k=>{const c=s?s+' '+k:k;if(s&&x.measureText(c).width>lebar){out.push(s);s=k}else s=c});
+  if(s)out.push(s);
+  if(out.length>maks){out.length=maks;let a=out[maks-1];while(a&&x.measureText(a+'…').width>lebar)a=a.slice(0,-1);out[maks-1]=a.replace(/[\s,.:;]+$/,'')+'…'}
+  return out;
+}
+async function ogCanvas(o){
+  const m=seoMeta(o),p=PAL[S.palet],c=document.createElement('canvas');c.width=OG_W;c.height=OG_H;
+  const x=c.getContext('2d'),F={sans:'system-ui,sans-serif',serif:'Georgia,serif',mono:'ui-monospace,monospace'}[S.font]||'sans-serif';
+  const g=x.createLinearGradient(0,0,OG_W,OG_H);g.addColorStop(0,p.c);g.addColorStop(1,p.d);x.fillStyle=g;x.fillRect(0,0,OG_W,OG_H);
+  const src=S.foto||(S.hero!=='split'?ilustrasiPratinjau():null);
+  let img=null;if(src)try{img=await muatGambar(src)}catch(e){}
+  if(img){
+    const k=Math.max(OG_W/img.width,OG_H/img.height);x.drawImage(img,(OG_W-img.width*k)/2,(OG_H-img.height*k)/2,img.width*k,img.height*k);
+    const t=x.createLinearGradient(0,0,OG_W,0);t.addColorStop(0,p.d+'f2');t.addColorStop(.6,p.d+'cc');t.addColorStop(1,p.d+'33');x.fillStyle=t;x.fillRect(0,0,OG_W,OG_H);
+  }else{   /* tanpa gambar: donat dekoratif senada dengan aksen */
+    [[1050,170,170,.22],[930,480,80,.16],[1160,560,120,.12]].forEach(([cx,cy,r,a])=>{x.beginPath();x.arc(cx,cy,r,0,7);x.strokeStyle=`rgba(255,255,255,${a})`;x.lineWidth=r*.45;x.stroke()});
+  }
+  x.fillStyle='#fff';x.textBaseline='alphabetic';
+  x.font=`600 28px ${F}`;x.fillText(baris(x,rows[S.i].kelompok.toUpperCase(),800,1)[0],80,110);
+  let uk=92,nama;do{x.font=`800 ${uk}px ${F}`;nama=baris(x,o.brand,820,9);uk-=4}while((nama.length>2||nama.some(n=>x.measureText(n).width>820))&&uk>40);
+  let y=130;nama.forEach(n=>{y+=uk+12;x.fillText(n,80,y)});
+  x.font=`400 34px ${F}`;y+=28;baris(x,o.info.deskripsi,780,3).forEach(n=>{y+=46;x.fillText(n,80,y)});
+  if(m.hrg.length){
+    const t='Mulai '+rupiah(Math.min(...m.hrg));x.font=`700 32px ${F}`;const lb=x.measureText(t).width+56;
+    x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(80,510,lb,66,S.sudut==='bulat'?33:4):x.rect(80,510,lb,66);x.fill();x.fillStyle=p.d;x.fillText(t,108,554);
+  }
+  x.fillStyle='#fff';x.font=`500 26px ${F}`;x.textAlign='right';x.fillText(m.url.replace(/^https?:\/\//,'').replace(/\/$/,''),1120,590);
+  return c;
+}
+const ogBlob=async o=>{const c=await ogCanvas(o);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('PNG gagal dibuat')),'image/png'))};
+$('dlog').onclick=async()=>{
+  try{unduh('og.png',await ogBlob(last),'image/png');$('info').textContent='og.png (1200x630) diunduh: simpan satu folder dengan index.html di '+seoMeta(last).url}
+  catch(e){$('info').textContent='og.png gagal: '+e.message}
+};
+$('dlseo').onclick=()=>{
+  try{unduh('index.html',htmlSeo(last),'text/html');$('info').textContent='index.html SEO diunduh: unggah ke '+seoMeta(last).url+' bersama og.png.'+(S.foto.startsWith('data:')?' Foto unggahan ikut tertanam (berkas besar); lebih baik pakai URL foto.':'')}
+  catch(e){$('info').textContent='HTML SEO gagal: '+e.message}
 };
 
 /* ---- Generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit ---- */

@@ -37,3 +37,10 @@ Opsi ini hanya aktif setelah `kit/landing.js`, `kit/landing.css`, `kit/script.js
 - Generator ilustrasi (`gen.js`, `gen.data.js`, `gen.html`) sudah dipindahkan ke `kit/svg/` dan dimuat dari `https://kit.donat.id/svg/`. Pratinjau memakai `VER` yang sama dengan kit; tidak ada lagi `GENV`. `gen1.js` dan `gen2.js` (versi lama) dihapus.
 - Generator massal (`generate.js`, `check.js`) dan folder contoh `niches/` sudah dihapus. Pratinjau menggantikan fungsinya dan membaca langsung dari `landing.data.js`.
 - Tampilan visual belum diuji di lingkungan penyusunan (jaringan ke `kit.donat.id` terbatas). Periksa satu sampel tiap palet di browser Anda.
+
+## SEO: og.png dan HTML tunggal (preview.html)
+
+- **URL situs**: dasar untuk `canonical` dan `og:image`; halaman niche = `<URL situs>/<slug>/`.
+- **Unduh HTML SEO (1 berkas)**: `index.html` berisi meta lengkap, JSON-LD, isi statis, serta config dan data tertanam. CSS dan JS kit tetap dari `kit.donat.id`.
+- **Unduh og.png**: gambar 1200x630. Simpan satu folder dengan `index.html`.
+- Setelah mengubah niche, merek, harga, atau tema, unduh ulang keduanya.
