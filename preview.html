@@ -96,6 +96,8 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
   <input id="situs" type="url" value="https://web.donat.id/">
 
   <div class="btns">
+    <button id="bukacfg" type="button">Unggah config.js (buka dan edit)</button>
+    <input id="berkascfg" type="file" accept=".js" multiple hidden>
     <button id="acak">Acak kombinasi</button>
     <button id="salin">Salin tema (JSON)</button>
     <button id="dlcfg">Unduh config.js</button>
@@ -105,6 +107,11 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
     <button id="dlseo">Unduh HTML SEO (1 berkas)</button>
   </div>
   <div id="info"></div>
+  <details id="editisi" style="margin-top:10px">
+    <summary>Edit isi (teks, FAQ, tautan)</summary>
+    <textarea id="isi" rows="14" spellcheck="false" style="width:100%;font:12px ui-monospace,monospace;margin-top:6px;background:var(--bg);color:var(--tx)"></textarea>
+    <button id="terapkan" type="button">Terapkan perubahan isi</button>
+  </details>
   <input type="file" id="berkas" accept=".js" style="display:none;margin-top:8px">
 </aside>
 
@@ -264,7 +271,7 @@ function isiNiche(filter){
 }
 
 /* ---- Pembangun config dan data dari satu baris niche ---- */
-function bangun(){
+function bangunBaru(){
   const r=rows[S.i],g=G[r.kelompok]||GD,P=(PK[S.ipaket]||PK.otomatis)(r.ikon||g.ik),ic=P.ik,brand=S.brand||r.nama;
   const kal=r.deskripsi.split(/\. /)[0].replace(/\.$/,'');
   let mod=r.modul?r.modul.split('|').map(x=>x.trim()).filter(Boolean).slice(0,6):(kal.includes(':')?kal.split(':').slice(1).join(':'):kal).split(/,| dan /).map(x=>x.trim()).filter(Boolean).slice(0,6);
@@ -317,9 +324,14 @@ function bangun(){
     land.slides.forEach(x=>{if('ikonPos' in x)x.ikonPos=S.ipos});
   }
   if(S.ianim)land.ikonAnimasi=S.ianim;
-  const cfg=`/* config.js - ${brand} · ${r.slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${aksenCfg()}`;
+  const cfg=tulisCfg(brand,r.slug,info,land);
   const dat=`// ${r.slug}.data.js - tabel katalog ${brand}\nvar datasetVersi = "${VER}";\n\nvar dataset = {\n  item: _T("slug|nama|kelompok|deskripsi", ${JSON.stringify(items)})\n};\n`;
   return {cfg,dat,info,land,brand};
+}
+
+function tulisCfg(brand,slug,info,land){
+  const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(DASAR.aksen.atur)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`:aksenCfg();
+  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}`;
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
@@ -611,6 +623,119 @@ $('dlog').onclick=async()=>{
 $('dlseo').onclick=()=>{
   try{unduh('index.html',htmlSeo(last),'text/html');$('info').textContent='index.html SEO diunduh: unggah ke '+seoMeta(last).url+' bersama og.png.'+(S.foto.startsWith('data:')?' Foto unggahan ikut tertanam (berkas besar); lebih baik pakai URL foto.':'')}
   catch(e){$('info').textContent='HTML SEO gagal: '+e.message}
+};
+
+/* ---- Buka config.js lama lalu edit ----
+   DASAR menyimpan isi berkas lama (u*) dan hasil bangun() saat dibuka (a*). Gabungan tiga arah: nilai lama dipertahankan,
+   kecuali bagian yang memang berubah karena kontrol diganti. Ganti niche = mulai dari nol. */
+let DASAR=null;
+function sama(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  const k=Object.keys(a);
+  return k.length===Object.keys(b).length&&k.every(x=>x in b&&sama(a[x],b[x]));
+}
+const salinan=x=>x===undefined?x:JSON.parse(JSON.stringify(x));
+/* lama = dari berkas, a = bangun saat dibuka, b = bangun sekarang */
+function gabung3(lama,a,b){
+  if(sama(a,b))return salinan(lama);
+  const obj=x=>x&&typeof x==='object';
+  if(!obj(lama)||!obj(a)||!obj(b)||Array.isArray(lama)!==Array.isArray(b))return salinan(b);
+  if(Array.isArray(b)){
+    const id=x=>x&&(x.tipe||x.nama);
+    if(b.every(id)&&lama.every(id))   /* bagian dan paket dicocokkan menurut tipe atau nama, jadi urutan dan penghapusan tetap */
+      return lama.map(x=>{const f=y=>id(y)===id(x),p=a.find(f),q=b.find(f);return p&&q?gabung3(x,p,q):salinan(x)});
+    if(lama.length!==b.length||a.length!==b.length)return salinan(b);
+    return b.map((x,i)=>gabung3(lama[i],a[i],x));
+  }
+  const out={};
+  new Set([...Object.keys(lama),...Object.keys(b)]).forEach(k=>{const v=gabung3(lama[k],a[k],b[k]);if(v!==undefined)out[k]=v});
+  return out;
+}
+function bangun(){
+  const o=bangunBaru();
+  if(!DASAR)return o;
+  if(DASAR.i!==S.i){DASAR=null;return o}
+  o.info=gabung3(DASAR.uinfo,DASAR.ainfo,o.info);
+  o.land=gabung3(DASAR.uland,DASAR.aland,o.land);
+  o.brand=o.land.merek||o.brand;
+  if(DASAR.dat)o.dat=DASAR.dat;
+  o.cfg=tulisCfg(o.brand,rows[S.i].slug,o.info,o.land);
+  return o;
+}
+
+/* cari niche dari komentar berkas, tautan demo, ilustrasi, lalu nama */
+function cariNiche(teks,info,L){
+  const sim=(L.bagian||[]).find(b=>b.tipe==='sim');
+  const calon=[(teks.match(/config\.js - .*· ([\w-]+) \(/)||[])[1],
+    sim&&sim.sim&&sim.sim.buka&&String(sim.sim.buka[1]).replace('{demo}',''),
+    L.hero&&L.hero.gen&&L.hero.gen.split('/')[0]];
+  for(const s of calon){const i=rows.findIndex(r=>r.slug===s);if(i>=0)return i}
+  return rows.findIndex(r=>r.nama===info.nama);
+}
+/* isi kontrol dari konfigurasi */
+function pulihkan(i,L,aksenAda){
+  const t=L.tema||{},h=L.hero||{},G0=L.gerak;
+  S.i=i;S.brand=L.merek&&L.merek!==rows[i].nama?L.merek:'';
+  if(PAL[t.palet])S.palet=t.palet;
+  if(FONT[S.palet].includes(t.font))S.font=t.font;
+  if(SUDUT.includes(t.sudut))S.sudut=t.sudut;
+  if(KARTU.includes(t.kartu))S.kartu=t.kartu;
+  S.foto=h.foto||'';
+  S.hero=h.layout==='split'?'split':S.foto?'foto':'ilustrasi';
+  const gen=h.gen||((L.slides||[])[0]||{}).gen;
+  S.v=gen?+gen.split('/')[1]||0:0;
+  S.tinggi=h.tinggi?String(h.tinggi):'';
+  S.gelap=h.gelap!==undefined?String(h.gelap):'';
+  S.kuat=(G0&&G0.kuat)||.3;
+  const paket=((L.bagian||[]).find(b=>b.tipe==='harga')||{}).paket;
+  if(paket&&paket[0])S.harga=paket[0].harga;
+  S.ipos=IPOS[L.ikonPos]?L.ikonPos:'auto';
+  S.ianim=L.ikonAnimasi||'';
+  S.opa=L.ikonOpasitas!==undefined?L.ikonOpasitas:.12;
+  S.aksen=aksenAda?'ya':'mati';
+  /* paket ikon dan parallax: pilih opsi yang hasil bangunnya sama dengan berkas */
+  const ikon=x=>[x.logo,((x.bagian||[]).find(b=>b.tipe==='angka')||{item:[]}).item.map(y=>y.icon)];
+  S.ikon=IKON_PILIH.includes(L.logo)?L.logo:S.ikon;
+  S.ipaket=Object.keys(IKP).find(k=>{S.ipaket=k;return sama(ikon(bangunBaru().land),ikon(L))})||'otomatis';
+  S.gmode=Object.keys(GM).find(k=>{S.gmode=k;return sama(bangunBaru().land.gerak,G0)})||'ikut';
+  $('brand').value=S.brand;$('harga').value=S.harga;$('opa').value=S.opa;$('kuat').value=S.kuat;
+  $('tinggi').value=S.tinggi;$('gelap').value=S.gelap===''?.88:S.gelap;
+  $('foto').value=S.foto.startsWith('data:')?'(foto dari config)':S.foto;
+  $('cari').value='';
+}
+function pakaiKonfig(i,info,L,aksen,dat){
+  if(!info||!L||!Array.isArray(L.slides)||!Array.isArray(L.bagian))throw new Error('appInfo atau appLanding tidak lengkap');
+  if(i<0)throw new Error('niche tidak dikenali (bukan config.js buatan pratinjau, atau landing.data.js belum dimuat)');
+  DASAR=null;
+  pulihkan(i,L,!!aksen);
+  const a=bangunBaru();
+  DASAR={i,uinfo:salinan(info),uland:salinan(L),ainfo:a.info,aland:a.land,aksen,dat};
+  isiNiche();segar();
+  $('pv').dataset.siap='';   /* muat penuh agar aksen dan data ikut berkas */
+  render();
+}
+/* berkas dijalankan di lingkup fungsi; hanya variabel yang dikenal diambil */
+const baca=t=>new Function('_T',t+'\n;return {info:typeof appInfo!=="undefined"?appInfo:null,land:typeof appLanding!=="undefined"?appLanding:null,aksen:typeof appAksen!=="undefined"?{palet:typeof appAksenPalet!=="undefined"?appAksenPalet:{},atur:appAksen}:null,data:typeof dataset!=="undefined"?dataset:null}')(window._T);
+$('bukacfg').onclick=()=>$('berkascfg').click();
+$('berkascfg').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  try{
+    let c=null,teksCfg='',dat='';
+    for(const f of files){const t=await f.text(),x=baca(t);if(x.land){c=x;teksCfg=t}else if(x.data&&x.data.item)dat=t}
+    if(!c)throw new Error('pilih config.js (boleh sekaligus dengan <slug>.data.js)');
+    const i=cariNiche(teksCfg,c.info||{},c.land);
+    pakaiKonfig(i,c.info,c.land,c.aksen,dat);
+    $('info').textContent='Konfigurasi '+rows[i].slug+' dibuka'+(dat?' beserta datanya':'')+'. Ubah kontrol atau isi, lalu unduh.';
+  }catch(x){$('info').textContent='Gagal membuka: '+x.message}
+};
+$('editisi').ontoggle=()=>{if($('editisi').open)$('isi').value=JSON.stringify({appInfo:last.info,appLanding:last.land},null,2)};
+$('terapkan').onclick=()=>{
+  try{
+    const x=JSON.parse($('isi').value);
+    pakaiKonfig(S.i,x.appInfo,x.appLanding,DASAR?DASAR.aksen:(S.aksen==='ya'?{palet:AKS_PALET,atur:AKS}:null),DASAR?DASAR.dat:'');
+    $('info').textContent='Perubahan isi diterapkan.';
+  }catch(x){$('info').textContent='Isi tidak diterapkan: '+x.message}
 };
 
 /* ---- Generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit ---- */

@@ -44,3 +44,7 @@ Opsi ini hanya aktif setelah `kit/landing.js`, `kit/landing.css`, `kit/script.js
 - **Unduh HTML SEO (1 berkas)**: `index.html` berisi meta lengkap, JSON-LD, isi statis, serta config dan data tertanam. CSS dan JS kit tetap dari `kit.donat.id`.
 - **Unduh og.png**: gambar 1200x630. Simpan satu folder dengan `index.html`.
 - Setelah mengubah niche, merek, harga, atau tema, unduh ulang keduanya.
+
+## Membuka config.js lama
+
+**Unggah config.js** (boleh sekaligus dengan `<slug>.data.js`) mengisi kembali kontrol pratinjau. Teks yang diubah manual dipertahankan, kecuali bagian yang berubah karena kontrol diganti. **Edit isi** untuk mengubah teks langsung. Mengganti niche memulai konfigurasi baru. Kode atau komentar tambahan di `config.js` tidak ikut disimpan.
