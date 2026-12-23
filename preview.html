@@ -443,15 +443,16 @@ function modalKatalog(){
     if(/^https?:\/\//i.test(x.slug)){const a=el('a','Buka sumber');a.href=x.slug;a.target='_blank';a.rel='noopener';k.appendChild(a)}
     m.appendChild(k);m.onclick=e=>{if(e.target===m)tutup()};d.body.appendChild(m);alamat('?p='+slugkan(x.slug));t.focus();
   }
-  /* kartu dikenali dari teks slug atau nama di dalamnya, jadi tidak bergantung pada kelas buatan kit */
+  /* kartu dikenali dari teks slug atau nama di dalamnya, jadi tidak bergantung pada kelas maupun tag buatan kit */
   const klik=e=>{
-    const b=bagian(),tb=e.target.closest&&e.target.closest('a,button');
-    if(!b||!tb||tb.textContent.trim()!==(b.tombol||'Lihat')||!tb.closest('#'+b.id))return;
-    for(let n=tb.parentElement;n&&n.id!==b.id;n=n.parentElement){
-      const t=n.textContent,cocok=data().filter(x=>new RegExp(x.slug.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![0-9])').test(t));
+    const bg=bagian();if(!bg||!e.target.closest||e.target.closest('input,select,textarea,label,#modul-modal'))return;
+    const label=bg.tombol||'Lihat';let tombol=false;
+    for(let n=e.target;n&&n!==d.body;n=n.parentElement){
+      const t=n.textContent.trim();
+      if(t.length<=label.length+4&&t.includes(label))tombol=true;
+      const cocok=data().filter(x=>new RegExp(x.slug.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![0-9])').test(t));
       const hasil=cocok.length?cocok:data().filter(x=>t.includes(x.nama));
-      if(hasil.length===1){e.preventDefault();e.stopImmediatePropagation();buka(hasil[0]);return}
-      if(hasil.length>1)return;
+      if(hasil.length){if(tombol&&hasil.length===1){e.preventDefault();e.stopImmediatePropagation();buka(hasil[0])}return}
     }
   };
   const esc=e=>{if(e.key==='Escape')tutup()};
