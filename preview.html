@@ -617,11 +617,12 @@ function htmlSeo(o){
     meta('name','twitter:card','summary_large_image'),meta('name','twitter:title',m.judul),meta('name','twitter:description',m.desk),meta('name','twitter:image',m.gambar)].join('\n'));
   ganti(/<\/head>/,`<style>.seo{max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.6}.seo h1{color:${p.d};line-height:1.2}.seo h2{color:${p.d};margin-top:32px}.seo a{color:${p.d}}.seo-tb a{display:inline-block;margin:0 12px 8px 0;font-weight:600}</style>\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}<\/script>\n</head>`);
   ganti(/<noscript>[\s\S]*?<\/noscript>/,isiStatis(o));
-  /* Skrip sinkron di akhir <body> dengan urutan sama: config ditanam, jadi tidak boleh memakai defer. */
-  const tanam=js=>'<script>\n'+js.replace(/<\/(script)/gi,'<\\/$1').replace(/<!--/g,'<\\!--')+'<\/script>';
+  /* config ditanam sebagai data: URI ber-defer, sama dengan pratinjau. Skrip kit harus tetap defer:
+     tanpa defer, aksen.js berjalan lebih awal dan ikon aksen tidak muncul. */
+  const tanam=js=>'<script src="data:text/javascript;charset=utf-8,'+encodeURIComponent(js)+'" defer><\/script>';
   ganti(/<script src="config\.js[^"]*" defer><\/script>/,tanam(o.cfg));
   ganti(/<\!-- config\.js =[^\n]*-->/,'<\!-- Konfigurasi dan data katalog ditanam di berkas ini -->');
-  return h.replace(/(<script src="[^"]*") defer>/g,'$1>');
+  return h;
 }
 
 /* ---- og:image JPG 1200x630 ---- */
