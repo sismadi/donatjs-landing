@@ -368,7 +368,7 @@ function indexHtml(o){
   const hrg=Math.min.apply(null,(L.bagian.filter(b=>b.tipe==='harga')[0]||{paket:[{harga:0}]}).paket.map(p=>p.harga));
   const desk=o.info.deskripsi+' Aplikasi web tanpa server'+(hrg>0?', bayar sekali mulai Rp'+hrg.toLocaleString('id-ID'):'')+'.';
   const judul=o.brand+': '+o.info.deskripsi.replace(/\.$/,'').replace(/^./,c=>c.toLowerCase());
-  const pakaiGen=!!((L.hero&&L.hero.gen)||(L.slides||[]).some(x=>x.gen));
+  const pakaiGen=S.aksen!=='mati'||!!((L.hero&&L.hero.gen)||(L.slides||[]).some(x=>x.gen));   /* aksen.js memakai gambar dari gen.js */
   const css=['svg/svg.css','donat/donat.css','style.css','landing.css'].map(f=>`<link rel="stylesheet" href="${KIT}${f}?v=${VER}">`).join('\n');
   const ico=`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 2 20 20'%3E%3Cpath fill='%23${warna.slice(1)}' d='M12 10C7 5 4 14 12 17 20 14 17 5 12 10M12 22A8 8 0 0112 2 8 8 0 0112 22Z'/%3E%3C/svg%3E`;
   return `<!DOCTYPE html>
