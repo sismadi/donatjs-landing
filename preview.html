@@ -95,15 +95,20 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
   <label for="situs">URL situs (untuk canonical dan og:image)</label>
   <input id="situs" type="url" value="https://web.donat.id/">
 
+  <label for="berkasprofil">Foto profil (tampil di kiri blok kontak)</label>
+  <input id="berkasprofil" type="file" accept="image/*">
+  <button id="hapusprofil" type="button">Hapus foto profil</button>
+
+  <label><input id="akar" type="checkbox"> Terbit di akar situs (alamat tanpa /niche/)</label>
+
   <div class="btns">
     <button id="bukacfg" type="button">Unggah config.js (buka dan edit)</button>
     <input id="berkascfg" type="file" accept=".js" multiple hidden>
     <button id="acak">Acak kombinasi</button>
     <button id="salin">Salin tema (JSON)</button>
     <button id="dlcfg">Unduh config.js</button>
-    <button id="dldat">Unduh data.js</button>
     <button id="dlidx">Unduh index.html</button>
-    <button id="dlog">Unduh og.png (1200x630)</button>
+    <button id="dlog">Unduh og.jpg (1200x630)</button>
     <button id="dlseo">Unduh HTML SEO (1 berkas)</button>
     <button id="dlrobots">Unduh robots.txt</button>
     <button id="dlmap">Unduh sitemap.xml</button>
@@ -326,20 +331,37 @@ function bangunBaru(){
     land.slides.forEach(x=>{if('ikonPos' in x)x.ikonPos=S.ipos});
   }
   if(S.ianim)land.ikonAnimasi=S.ianim;
-  const cfg=tulisCfg(brand,r.slug,info,land);
-  const dat=`// ${r.slug}.data.js - tabel katalog ${brand}\nvar datasetVersi = "${VER}";\n\nvar dataset = {\n  item: _T("slug|nama|kelompok|deskripsi", ${JSON.stringify(items)})\n};\n`;
+  // tabel katalog; ditulis di akhir config.js
+  const dat=tulisData(brand,items);
+  const cfg=tulisCfg(brand,r.slug,info,land,dat);
   return {cfg,dat,info,land,brand};
 }
 
-function tulisCfg(brand,slug,info,land){
+/* blok data katalog. baris = [[slug,nama,kelompok,deskripsi]] */
+function tulisData(brand,baris,kolom,versi){
+  return `\n// tabel katalog ${brand} (_T berasal dari dataset.js kit)\nvar datasetVersi = ${JSON.stringify(versi||VER)};\n\nvar dataset = {\n  item: _T(${JSON.stringify(kolom||'slug|nama|kelompok|deskripsi')}, ${JSON.stringify(baris)})\n};\n`;
+}
+
+/* Foto profil di blok cta. Ditulis di config.js sebagai CSS, jadi index.html dan kit tidak perlu diubah. */
+let PROFIL='';
+function kodeProfil(land){
+  const cta=[...land.bagian].reverse().find(b=>b.tipe==='cta'&&b.id);
+  if(!PROFIL||!cta)return '';
+  const q='#'+cta.id;
+  const css=q+'::before{content:"";display:block;box-sizing:border-box;flex:none;width:180px;height:180px;margin:0 auto 16px;border-radius:50%;border:6px solid #fff;box-shadow:0 6px 24px rgba(0,0,0,.25);background:url("'+PROFIL+'") center/cover}'
+    +'@media(min-width:720px){'+q+'{position:relative;min-height:240px;padding-left:250px!important}'+q+'::before{position:absolute;left:36px;top:50%;margin:0;transform:translateY(-50%)}}';
+  return `\n// foto profil di blok kontak\nvar appProfil = ${JSON.stringify(PROFIL)};\n(function(){var s=document.getElementById('profil-css')||document.head.appendChild(document.createElement('style'));s.id='profil-css';s.textContent=${JSON.stringify(css)};})();\n`;
+}
+
+function tulisCfg(brand,slug,info,land,dat){
   const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(DASAR.aksen.atur)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`:aksenCfg();
-  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}`;
+  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
-/* ---- index.html siap terbit untuk niche terpilih: pasangan config.js dan <slug>.data.js hasil unduhan.
+/* ---- index.html siap terbit untuk niche terpilih: pasangan config.js hasil unduhan (berisi data katalog).
    Pola sama dengan index.html landing: kit dari kit.donat.id, gen.js hanya bila hero memakai ilustrasi (hero.gen atau slides[].gen),
-   urutan script wajib: data, config, (gen), app, landing. ?v= berkas aplikasi = tanggal unduh, agar cache pengunjung diperbarui. ---- */
+   urutan script wajib: dataset.js, config, (gen), app, landing. ?v= berkas aplikasi = tanggal unduh, agar cache pengunjung diperbarui. ---- */
 function indexHtml(o){
   const r=rows[S.i],L=o.land,e=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const warna=PAL[S.palet].d,av=new Date().toISOString().slice(0,10)+'a';
@@ -353,6 +375,7 @@ function indexHtml(o){
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<script>/* buang ?v=2, ?fbclid= dll. agar router tidak menampilkan 404 */if(location.search)history.replaceState(null,'',location.pathname+location.hash)<\/script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>${e(judul)}</title>
 <meta name="description" content="${e(desk)}">
@@ -386,9 +409,8 @@ ${aksenCss()}</head>
 
 <\!-- Kerangka DonatJS dan komponen bersama dari kit -->
 <script src="${KIT}donat/donat.js?v=${VER}" defer><\/script>
-<\!-- Data aplikasi: ${e(r.slug)}.data.js = isi katalog (tabel item); config.js = identitas, tema, dan struktur halaman -->
+<\!-- config.js = identitas, tema, struktur halaman, dan tabel katalog; wajib setelah dataset.js -->
 <script src="${KIT}dataset.js?v=${VER}" defer><\/script>
-<script src="${e(r.slug)}.data.js?v=${av}" defer><\/script>
 <script src="config.js?v=${av}" defer><\/script>
 <script src="${KIT}svg/svg.data.js?v=${VER}" defer><\/script>
 <\!-- Router dan ikon -->
@@ -408,7 +430,7 @@ ${S.aksen==='mati'?'':`<\!-- Aksen warna dan latar gen.js: komponen bersama kit 
 `;
 }
 
-function halaman(urlCfg,urlDat,brand){
+function halaman(urlCfg,brand){
   const css=['svg/svg.css','donat/donat.css','style.css','landing.css'].map(f=>`<link rel="stylesheet" href="${KIT}${f}?v=${VER}">`).join('\n');
   const js=u=>`<script src="${u}" defer><\/script>`;
   return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${brand.replace(/</g,'&lt;')}</title>
@@ -416,7 +438,7 @@ ${css}${aksenCss()}</head><body>
 <div id="modal" class="hide depan"></div><div id="bawah" class="toast hide">info</div><div id="panel-container"></div>
 <div id="main" class="main"><div id="header" class="header"></div><main><div id="content" class="content"></div></main>
 <div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div></div>
-${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlDat,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,GEN+'gen.data.js?v='+VER,GEN+'gen.js?v='+VER,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].concat(aksenJs()).map(js).join('\n')}
+${[KIT+'donat/donat.js?v='+VER,KIT+'dataset.js?v='+VER,urlCfg,KIT+'svg/svg.data.js?v='+VER,KIT+'script.js?v='+VER,KIT+'svg/svg.js?v='+VER,GEN+'gen.data.js?v='+VER,GEN+'gen.js?v='+VER,KIT+'app.js?v='+VER,KIT+'landing.js?v='+VER].concat(aksenJs()).map(js).join('\n')}
 </body></html>`;
 }
 
@@ -433,6 +455,8 @@ function perbarui(fr,o){
     if(S.aksen!=='mati'&&!w.aksen)return false;   /* aksen baru diaktifkan: perlu muat penuh agar config dan aksen.js ikut */
     const y=w.scrollY;
     w.eval(o.dat);                       /* dataset baru (modul niche) */
+    const lama=w.document.getElementById('profil-css');if(lama)lama.remove();
+    w.eval(kodeProfil(o.land));
     gantiIsi(w.appInfo,o.info,w);gantiIsi(w.appLanding,o.land,w);
     if(w.gen&&w.gen.hero)w.gen.hero(w.appLanding);   /* hero.gen -> foto penanda, diganti ilustrasi setelah render (gen.js) */
     w.landing.controller.landing();      /* render ulang #content, palet, gerak, slider */
@@ -460,7 +484,7 @@ function render(){
   fr.dataset.siap='';
   fr.onload=()=>{fr.dataset.siap='1';setTimeout(()=>{try{fr.contentWindow.scrollTo(0,y)}catch(e){}},700)};
   fr.removeAttribute('src');
-  fr.srcdoc=halaman(uri(o.cfg),uri(o.dat),o.brand);
+  fr.srcdoc=halaman(uri(o.cfg),o.brand);
   tulisInfo();
 }
 
@@ -482,7 +506,7 @@ $('foto').oninput=e=>{S.foto=e.target.value.trim();tunda()};
 $('berkasfoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.foto=r.result;$('foto').value='(berkas: '+f.name+')';if(S.hero!=='foto'){S.hero='foto';segar()}render()};r.readAsDataURL(f)};
 $('tinggi').oninput=e=>{S.tinggi=e.target.value;tunda()};
 $('gelap').oninput=e=>{S.gelap=e.target.value;$('gelapv').textContent=S.gelap;tunda()};
-$('niche').onchange=e=>{hentikanPantau();S.i=+e.target.value;tunda()};
+$('niche').onchange=e=>{hentikanPantau();$('akar').checked=false;S.i=+e.target.value;tunda()};
 $('cari').oninput=e=>isiNiche(e.target.value);
 $('brand').oninput=e=>{S.brand=e.target.value.trim();tunda()};
 $('harga').oninput=e=>{S.harga=e.target.value;tunda()};
@@ -493,9 +517,23 @@ $('acak').onclick=()=>{
 };
 $('salin').onclick=()=>{navigator.clipboard.writeText(JSON.stringify({niche:rows[S.i].slug,tema:last.land.tema,hero:Object.assign({},last.land.hero,last.land.hero.foto&&last.land.hero.foto.length>200?{foto:'(data URI ilustrasi)'}:{}),ilustrasi:S.hero==='ilustrasi'?{slug:rows[S.i].slug,varian:S.v}:undefined,gerak:last.land.gerak,ikon:{paket:S.ipaket,utama:last.land.logo,posisi:S.ipos,animasi:S.ianim,opasitas:S.opa}},null,1));$('info').textContent='Tema disalin.'};
 function unduh(nama,teks,tipe){const a=document.createElement('a'),u=URL.createObjectURL(teks instanceof Blob?teks:new Blob([teks],{type:tipe||'text/javascript'}));a.href=u;a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('berkasprofil').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const u=URL.createObjectURL(f);
+  try{
+    const im=await muatGambar(u),sisi=Math.min(im.width,im.height),c=document.createElement('canvas');
+    c.width=c.height=400;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,400,400);
+    x.drawImage(im,(im.width-sisi)/2,(im.height-sisi)*.2,sisi,sisi,0,0,400,400);
+    PROFIL=c.toDataURL('image/jpeg',.85);render();
+    $('info').textContent='Foto profil dipasang di blok kontak. Unduh ulang config.js.';
+  }catch(x){$('info').textContent='Foto tidak terbaca.'}
+  URL.revokeObjectURL(u);
+};
+$('hapusprofil').onclick=()=>{PROFIL='';render();$('info').textContent='Foto profil dihapus.'};
+$('akar').onchange=render;
 $('dlcfg').onclick=()=>unduh('config.js',last.cfg);
-$('dldat').onclick=()=>unduh(rows[S.i].slug+'.data.js',last.dat);
-$('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dan '+rows[S.i].slug+'.data.js dalam satu folder.'};
+$('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dalam satu folder.'};
 /* robots.txt & sitemap.xml untuk niche yang dipilih; keduanya ditaruh di akar domain */
 const petaSitus=()=>new URL('/sitemap.xml',seoMeta(last).url).href;
 $('dlrobots').onclick=()=>{
@@ -526,12 +564,16 @@ function seoMeta(o){
   const slug=rows[S.i].slug,L=o.land;
   let dasar=$('situs').value.trim()||'https://web.donat.id/';
   if(!/^https?:\/\//i.test(dasar))dasar='https://'+dasar;
-  const url=dasar.replace(/\/*$/,'/')+slug+'/';
+  const akar=$('akar').checked,url=dasar.replace(/\/*$/,'/')+(akar?'':slug+'/');
   const paket=(L.bagian.find(b=>b.tipe==='harga')||{paket:[]}).paket,hrg=paket.map(p=>p.harga).filter(h=>h>0);
   const judul=[o.brand+': Aplikasi Web Tanpa Server',o.brand+': Aplikasi Web',o.brand].find(t=>t.length<=60)||potong(o.brand,60);
   const ekor=hrg.length?' Tanpa server, mulai '+rupiah(Math.min(...hrg))+'.':' Aplikasi web tanpa server.';
   const desk=potong(o.info.deskripsi,155-ekor.length)+ekor;
-  return {slug,url,gambar:url+'og.png',judul,desk,paket,hrg};
+  if(akar){   /* situs sendiri: judul dari bagian judul yang disorot, tanpa embel-embel aplikasi */
+    const sorot=(String(((L.slides||[])[0]||{}).judul||'').match(/\[\[(.+?)\]\]/)||[])[1];
+    return {slug,url,gambar:url+'og.jpg',judul:potong(sorot?o.brand+': '+sorot:o.brand,70),desk:potong(o.info.deskripsi,155),paket,hrg};
+  }
+  return {slug,url,gambar:url+'og.jpg',judul,desk,paket,hrg};
 }
 
 /* Isi statis untuk mesin pencari, diambil dari appLanding yang sama dengan yang dirender landing.js (yang lalu menggantinya). */
@@ -571,32 +613,19 @@ function htmlSeo(o){
   ganti(/<title>[\s\S]*?<\/title>\n<meta name="description"[^\n]*/,`<title>${esc(m.judul)}</title>\n${meta('name','description',m.desk)}\n<link rel="canonical" href="${esc(m.url)}">`);
   ganti(/<meta property="og:title"[\s\S]*?<meta name="twitter:description"[^\n]*/,[
     meta('property','og:title',m.judul),meta('property','og:description',m.desk),meta('property','og:url',m.url),
-    meta('property','og:image',m.gambar),meta('property','og:image:type','image/png'),meta('property','og:image:width',OG_W),meta('property','og:image:height',OG_H),meta('property','og:image:alt',o.brand),
+    meta('property','og:image',m.gambar),meta('property','og:image:type','image/jpeg'),meta('property','og:image:width',OG_W),meta('property','og:image:height',OG_H),meta('property','og:image:alt',o.brand),
     meta('name','twitter:card','summary_large_image'),meta('name','twitter:title',m.judul),meta('name','twitter:description',m.desk),meta('name','twitter:image',m.gambar)].join('\n'));
   ganti(/<\/head>/,`<style>.seo{max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.6}.seo h1{color:${p.d};line-height:1.2}.seo h2{color:${p.d};margin-top:32px}.seo a{color:${p.d}}.seo-tb a{display:inline-block;margin:0 12px 8px 0;font-weight:600}</style>\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}<\/script>\n</head>`);
   ganti(/<noscript>[\s\S]*?<\/noscript>/,isiStatis(o));
-  /* Skrip sinkron di akhir <body> dengan urutan sama: data dan config ditanam, jadi tidak boleh memakai defer. */
+  /* Skrip sinkron di akhir <body> dengan urutan sama: config ditanam, jadi tidak boleh memakai defer. */
   const tanam=js=>'<script>\n'+js.replace(/<\/(script)/gi,'<\\/$1').replace(/<!--/g,'<\\!--')+'<\/script>';
-  ganti(new RegExp('<script src="'+m.slug+'\\.data\\.js[^"]*" defer><\\/script>'),tanam(o.dat));
   ganti(/<script src="config\.js[^"]*" defer><\/script>/,tanam(o.cfg));
-  ganti(/<\!-- Data aplikasi:[^\n]*-->/,'<\!-- Data aplikasi dan konfigurasi ditanam di berkas ini -->');
+  ganti(/<\!-- config\.js =[^\n]*-->/,'<\!-- Konfigurasi dan data katalog ditanam di berkas ini -->');
   return h.replace(/(<script src="[^"]*") defer>/g,'$1>');
 }
 
-/* ---- og:image PNG 1200x630 ---- */
+/* ---- og:image JPG 1200x630 ---- */
 const muatGambar=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});
-/* ilustrasi hero yang sedang tampil di pratinjau; warna CSS disalin ke atribut agar tetap ada di luar halaman */
-function ilustrasiPratinjau(){
-  try{
-    const doc=$('pv').contentDocument,w=doc.defaultView,asal=doc.querySelector('.lp-hero-gen svg.gen-svg')||doc.querySelector('.lp-slider svg.gen-svg');
-    if(!asal)return null;
-    const salin=asal.cloneNode(true),a=[asal,...asal.querySelectorAll('*')],b=[salin,...salin.querySelectorAll('*')];
-    a.forEach((el,i)=>{const c=w.getComputedStyle(el);['fill','stroke','stroke-width','stop-color','stop-opacity','opacity','fill-opacity'].forEach(k=>{const v=c.getPropertyValue(k);if(v)b[i].style.setProperty(k,v.replace(/url\("[^#]*(#[^"]+)"\)/,'url($1)'))})});
-    const vb=(asal.getAttribute('viewBox')||'0 0 1200 630').split(/[\s,]+/).map(Number);
-    salin.setAttribute('xmlns','http://www.w3.org/2000/svg');salin.setAttribute('width',vb[2]);salin.setAttribute('height',vb[3]);
-    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(salin));
-  }catch(e){return null}
-}
 function baris(x,t,lebar,maks){
   const out=[];let s='';
   t.split(/\s+/).forEach(k=>{const c=s?s+' '+k:k;if(s&&x.measureText(c).width>lebar){out.push(s);s=k}else s=c});
@@ -604,37 +633,38 @@ function baris(x,t,lebar,maks){
   if(out.length>maks){out.length=maks;let a=out[maks-1];while(a&&x.measureText(a+'…').width>lebar)a=a.slice(0,-1);out[maks-1]=a.replace(/[\s,.:;]+$/,'')+'…'}
   return out;
 }
+/* logo donat (sama dengan favicon), dipakai bila belum ada foto profil */
+const LOGO='M12 10C7 5 4 14 12 17 20 14 17 5 12 10M12 22A8 8 0 0112 2 8 8 0 0112 22Z';
 async function ogCanvas(o){
   const m=seoMeta(o),p=PAL[S.palet],c=document.createElement('canvas');c.width=OG_W;c.height=OG_H;
   const x=c.getContext('2d'),F={sans:'system-ui,sans-serif',serif:'Georgia,serif',mono:'ui-monospace,monospace'}[S.font]||'sans-serif';
-  const g=x.createLinearGradient(0,0,OG_W,OG_H);g.addColorStop(0,p.c);g.addColorStop(1,p.d);x.fillStyle=g;x.fillRect(0,0,OG_W,OG_H);
-  const src=S.foto||(S.hero!=='split'?ilustrasiPratinjau():null);
-  let img=null;if(src)try{img=await muatGambar(src)}catch(e){}
+  x.fillStyle=p.d;x.fillRect(0,0,OG_W,OG_H);x.fillStyle=p.c;x.fillRect(0,OG_H-12,OG_W,12);
+  /* kanan: foto profil atau logo, bulat berbingkai putih */
+  let img=null;if(PROFIL)try{img=await muatGambar(PROFIL)}catch(e){}
+  const bulat=r=>{x.beginPath();x.arc(970,315,r,0,7);x.fill()};
+  x.fillStyle='#fff';bulat(178);
   if(img){
-    const k=Math.max(OG_W/img.width,OG_H/img.height);x.drawImage(img,(OG_W-img.width*k)/2,(OG_H-img.height*k)/2,img.width*k,img.height*k);
-    const t=x.createLinearGradient(0,0,OG_W,0);t.addColorStop(0,p.d+'f2');t.addColorStop(.6,p.d+'cc');t.addColorStop(1,p.d+'33');x.fillStyle=t;x.fillRect(0,0,OG_W,OG_H);
-  }else{   /* tanpa gambar: donat dekoratif senada dengan aksen */
-    [[1050,170,170,.22],[930,480,80,.16],[1160,560,120,.12]].forEach(([cx,cy,r,a])=>{x.beginPath();x.arc(cx,cy,r,0,7);x.strokeStyle=`rgba(255,255,255,${a})`;x.lineWidth=r*.45;x.stroke()});
+    const sisi=Math.min(img.width,img.height);
+    x.save();x.beginPath();x.arc(970,315,170,0,7);x.clip();x.drawImage(img,(img.width-sisi)/2,(img.height-sisi)/2,sisi,sisi,800,145,340,340);x.restore();
+  }else{
+    x.save();x.translate(970-12*11,315-12*11);x.scale(11,11);x.fillStyle=p.d;x.fill(new Path2D(LOGO));x.restore();
   }
-  x.fillStyle='#fff';x.textBaseline='alphabetic';
-  x.font=`600 28px ${F}`;x.fillText(baris(x,rows[S.i].kelompok.toUpperCase(),800,1)[0],80,110);
-  let uk=92,nama;do{x.font=`800 ${uk}px ${F}`;nama=baris(x,o.brand,820,9);uk-=4}while((nama.length>2||nama.some(n=>x.measureText(n).width>820))&&uk>40);
-  let y=130;nama.forEach(n=>{y+=uk+12;x.fillText(n,80,y)});
-  x.font=`400 34px ${F}`;y+=28;baris(x,o.info.deskripsi,780,3).forEach(n=>{y+=46;x.fillText(n,80,y)});
-  if(m.hrg.length){
-    const t='Mulai '+rupiah(Math.min(...m.hrg));x.font=`700 32px ${F}`;const lb=x.measureText(t).width+56;
-    x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(80,510,lb,66,S.sudut==='bulat'?33:4):x.rect(80,510,lb,66);x.fill();x.fillStyle=p.d;x.fillText(t,108,554);
-  }
-  x.fillStyle='#fff';x.font=`500 26px ${F}`;x.textAlign='right';x.fillText(m.url.replace(/^https?:\/\//,'').replace(/\/$/,''),1120,590);
+  x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';
+  if(!$('akar').checked){x.font=`600 26px ${F}`;x.fillText(baris(x,rows[S.i].kelompok.toUpperCase(),660,1)[0],70,90)}
+  let uk=72,nama;do{x.font=`800 ${uk}px ${F}`;nama=baris(x,o.brand,660,9);uk-=4}while((nama.length>2||nama.some(n=>x.measureText(n).width>660))&&uk>36);
+  let y=110;nama.forEach(n=>{y+=uk+12;x.fillText(n,70,y)});
+  x.globalAlpha=.88;x.font=`400 32px ${F}`;y+=24;baris(x,o.info.deskripsi,650,3).forEach(n=>{y+=44;x.fillText(n,70,y)});x.globalAlpha=1;
+  if(m.hrg.length&&!$('akar').checked){x.font=`700 30px ${F}`;x.fillText('Mulai '+rupiah(Math.min(...m.hrg)),70,505)}
+  x.font=`700 30px ${F}`;x.fillText(m.url.replace(/^https?:\/\//,'').replace(/\/$/,''),70,570);
   return c;
 }
-const ogBlob=async o=>{const c=await ogCanvas(o);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('PNG gagal dibuat')),'image/png'))};
+const ogBlob=async o=>{const c=await ogCanvas(o);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('JPG gagal dibuat')),'image/jpeg',.85))};
 $('dlog').onclick=async()=>{
-  try{unduh('og.png',await ogBlob(last),'image/png');$('info').textContent='og.png (1200x630) diunduh: simpan satu folder dengan index.html di '+seoMeta(last).url}
-  catch(e){$('info').textContent='og.png gagal: '+e.message}
+  try{unduh('og.jpg',await ogBlob(last),'image/jpeg');$('info').textContent='og.jpg (1200x630) diunduh: simpan satu folder dengan index.html di '+seoMeta(last).url}
+  catch(e){$('info').textContent='og.jpg gagal: '+e.message}
 };
 $('dlseo').onclick=()=>{
-  try{unduh('index.html',htmlSeo(last),'text/html');$('info').textContent='index.html SEO diunduh: unggah ke '+seoMeta(last).url+' bersama og.png.'+(S.foto.startsWith('data:')?' Foto unggahan ikut tertanam (berkas besar); lebih baik pakai URL foto.':'')}
+  try{unduh('index.html',htmlSeo(last),'text/html');$('info').textContent='index.html SEO diunduh: unggah ke '+seoMeta(last).url+' bersama og.jpg.'+(S.foto.startsWith('data:')?' Foto unggahan ikut tertanam (berkas besar); lebih baik pakai URL foto.':'')}
   catch(e){$('info').textContent='HTML SEO gagal: '+e.message}
 };
 
@@ -685,7 +715,7 @@ function bangun(){
   o.land=gabung3(DASAR.uland,DASAR.aland,o.land);
   o.brand=o.land.merek||o.brand;
   if(DASAR.dat)o.dat=DASAR.dat;
-  o.cfg=tulisCfg(o.brand,rows[S.i].slug,o.info,o.land);
+  o.cfg=tulisCfg(o.brand,rows[S.i].slug,o.info,o.land,o.dat);
   return o;
 }
 
@@ -741,20 +771,27 @@ function pakaiKonfig(i,info,L,aksen,dat){
   render();
 }
 /* berkas dijalankan di lingkup fungsi; hanya variabel yang dikenal diambil */
-const baca=t=>new Function('_T',t+'\n;return {info:typeof appInfo!=="undefined"?appInfo:null,land:typeof appLanding!=="undefined"?appLanding:null,aksen:typeof appAksen!=="undefined"?{palet:typeof appAksenPalet!=="undefined"?appAksenPalet:{},atur:appAksen}:null,data:typeof dataset!=="undefined"?dataset:null}')(window._T);
+const baca=t=>new Function('_T',t+'\n;return {info:typeof appInfo!=="undefined"?appInfo:null,land:typeof appLanding!=="undefined"?appLanding:null,aksen:typeof appAksen!=="undefined"?{palet:typeof appAksenPalet!=="undefined"?appAksenPalet:{},atur:appAksen}:null,data:typeof dataset!=="undefined"?dataset:null,versi:typeof datasetVersi!=="undefined"?datasetVersi:null,profil:typeof appProfil!=="undefined"?appProfil:"",akar:typeof appAkar!=="undefined"&&appAkar}')(window._T);
 /* Buka berkas; bila peramban mendukung (Chrome, Edge), berkas dipantau dan pratinjau ikut berubah setelah disimpan. */
 let pantauan=0;
 const hentikanPantau=()=>{clearInterval(pantauan);pantauan=0};
 async function bukaBerkas(files){
   try{
     let c=null,teksCfg='',dat='';
-    for(const f of files){const t=await f.text(),x=baca(t);if(x.land){c=x;teksCfg=t}else if(x.data&&x.data.item)dat=t}
-    if(!c)throw new Error('pilih config.js (boleh sekaligus dengan <slug>.data.js)');
+    for(const f of files){const t=await f.text(),x=baca(t);if(x.land){c=x;teksCfg=t}
+      if(x.data&&x.data.item&&(!x.land||!dat)){   /* berkas data terpisah (cara lama) didahulukan */
+        const it=x.data.item,k=it[0]?Object.keys(it[0]):null;
+        dat=tulisData((x.info&&x.info.nama)||'',k?it.map(r=>k.map(n=>r[n])):[],k&&k.join('|'),x.versi);
+      }
+    }
+    if(!c)throw new Error('pilih config.js');
     let i=cariNiche(teksCfg,c.info||{},c.land);
     const asing=i<0;
     if(asing)i=S.i;   /* config buatan sendiri: pakai niche yang sedang aktif */
+    PROFIL=c.profil;
+    $('akar').checked=asing||c.akar;
     pakaiKonfig(i,c.info,c.land,c.aksen,dat);
-    $('info').textContent=(asing?'Konfigurasi dibuka (niche tidak dikenali, dasar: '+rows[i].slug+')':'Konfigurasi '+rows[i].slug+' dibuka')+(dat?' beserta datanya':'. Sertakan *.data.js agar katalog sesuai')+'.';
+    $('info').textContent=(asing?'Konfigurasi dibuka (niche tidak dikenali, dasar: '+rows[i].slug+')':'Konfigurasi '+rows[i].slug+' dibuka')+(dat?' beserta datanya':'. Berkas tanpa data katalog; memakai data niche')+'.';
     return true;
   }catch(x){$('info').textContent='Gagal membuka: '+x.message;return false}
 }
