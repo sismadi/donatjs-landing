@@ -403,7 +403,7 @@ ${aksenCss()}</head>
 <div id="panel-container"></div>
 <div id="main" class="main">
 <div id="header" class="header"></div>
-<main><div id="content" class="content"><noscript><p>Aktifkan JavaScript untuk melihat halaman ini. Demo: <a href="${e(L.demo+r.slug)}">${e((L.demo+r.slug).replace(/^https?:\/\//,''))}</a></p></noscript></div></main>
+<main><div id="content" class="content"><noscript><p>Aktifkan JavaScript untuk melihat halaman ini. ${$('akar').checked?'':`Demo: <a href="${e(L.demo+r.slug)}">${e((L.demo+r.slug).replace(/^https?:\/\//,''))}</a>`}</p></noscript></div></main>
 <div id="footer" class="footer">Made with <img data-src="?donat/32x32" alt="Donat"> by donat.id</div>
 </div>
 
@@ -588,7 +588,7 @@ function isiStatis(o){
   L.bagian.forEach(b=>{
     let isi='';
     if(b.tipe==='kartu')isi=kepala(b)+b.item.map(x=>`<h3>${teks(x.judul)}</h3><p>${teks(x.teks)}</p>`).join('');
-    else if(b.tipe==='sim')isi=kepala(b)+`<p><a href="${href(L.demo+slug)}">Coba demo ${teks(o.brand)}</a></p>`;
+    else if(b.tipe==='sim')isi=kepala(b)+($('akar').checked?'':`<p><a href="${href(L.demo+slug)}">Coba demo ${teks(o.brand)}</a></p>`);
     else if(b.tipe==='katalog'){
       /* hanya nama modul: deskripsi bawaan yang sama berulang tidak menambah nilai */
       const d={};(0,eval)('(function(_T){'+o.dat+';return dataset})')(window._T).item.forEach(x=>(d[x.kelompok]=d[x.kelompok]||[]).push(x.nama));
@@ -708,7 +708,29 @@ function gabung3(lama,a,b){
   new Set([...Object.keys(lama),...Object.keys(b)]).forEach(k=>{const v=gabung3(lama[k],a[k],b[k]);if(v!==undefined)out[k]=v});
   return out;
 }
+/* Situs sendiri (akar) tidak punya demo aplikasi: buang modul contoh niche dan tautan demo, agar tidak ada tautan buntu. */
+function rapikanAkar(o){
+  const L=o.land;
+  let item=[];try{item=new Function('_T',o.dat+';return dataset.item')(window._T)}catch(e){}
+  const contoh=item.length>0&&item.every(x=>/^[a-z0-9-]+\?m=\d+$/.test(x.slug));
+  if(contoh){
+    L.bagian=L.bagian.filter(b=>b.tipe!=='katalog'||b.tb!=='item');
+    o.dat=tulisData(o.brand,[]);
+  }
+  const buntu=u=>String(u).includes('{demo}')||(contoh&&String(u)==='#katalog');
+  const saring=t=>(t||[]).filter(x=>!buntu(x[1]));
+  if(L.nav)L.nav.tautan=saring(L.nav.tautan);
+  if(L.footer&&L.footer.tautan)L.footer.tautan=saring(L.footer.tautan);
+  (L.slides||[]).concat(L.bagian).forEach(b=>{if(b.tombol&&Array.isArray(b.tombol[0]))b.tombol=saring(b.tombol)});
+  L.bagian.forEach(b=>{if(b.sim&&b.sim.buka&&buntu(b.sim.buka[1]))b.sim.buka=['hubungi kami','{kontak}']});
+}
+
 function bangun(){
+  const o=bangunGabung();
+  if($('akar').checked){rapikanAkar(o);o.cfg=tulisCfg(o.brand,rows[S.i].slug,o.info,o.land,o.dat)}
+  return o;
+}
+function bangunGabung(){
   const o=bangunBaru();
   if(!DASAR)return o;
   if(DASAR.i!==S.i){DASAR=null;return o}
