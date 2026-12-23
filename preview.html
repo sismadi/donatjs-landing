@@ -360,6 +360,29 @@ function kodeProfil(land){
   return `\n// foto profil di blok kontak\nvar appProfil = ${JSON.stringify(PROFIL)};\n(function(){var s=document.getElementById('profil-css')||document.head.appendChild(document.createElement('style'));s.id='profil-css';s.textContent=${JSON.stringify(css)};})();\n`;
 }
 
+function ikonHeroPonsel(){
+  const d=document;
+  if(d.getElementById('ikon-hp-css'))return;
+  const st=d.head.appendChild(d.createElement('style'));st.id='ikon-hp-css';
+  st.textContent='.ikon-hp{display:none}@media(max-width:600px){.ikon-hp{display:block;width:150px;max-width:50%;margin:28px auto 8px;flex-basis:100%;fill:#fff;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}}';
+  const svg='<svg class="ikon-hp" viewBox="0 0 110 100" aria-hidden="true"><path d="M30 18 2 50l28 32 9-7-21-25 21-25zM80 18l28 32-28 32-9-7 21-25-21-25zM62 5h14L48 95H34z"/></svg>';
+  /* baris tombol dikenali dari teksnya, jadi tidak bergantung pada kelas buatan kit */
+  const pasang=()=>{
+    const teks=appLanding.slides.filter(s=>s.art==='code'&&s.tombol&&s.tombol[0]).map(s=>s.tombol[0][0]);
+    d.querySelectorAll('#content a,#content button').forEach(b=>{
+      if(!teks.includes(b.textContent.trim()))return;
+      let baris=b.parentElement,n=baris,hero=false;
+      for(let i=0;n&&i<4;i++,n=n.parentElement)if(n.querySelector('h1,h2')){hero=!!n.querySelector('h1')||!!b.closest('.lp-slider');break}
+      if(!hero||baris.parentElement.querySelector('.ikon-hp'))return;
+      baris.insertAdjacentHTML(baris.querySelector('h1,h2')?'beforeend':'afterend',svg);
+    });
+  };
+  const isi=d.getElementById('content');
+  if(isi)new MutationObserver(pasang).observe(isi,{childList:true,subtree:true});
+  addEventListener('load',pasang);pasang();
+}
+const kodeIkonHero=land=>(land.slides||[]).some(x=>x.art==='code')?`\n// ikon hero di layar ponsel\n(${ikonHeroPonsel})();\n`:'';
+
 /* Portofolio/blog: ditulis utuh ke config.js, jadi tidak bergantung pada katalog landing.js. */
 function tampilKarya(teks){
   const d=document,el=(t,c,s)=>{const e=d.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
@@ -473,7 +496,7 @@ function karyaDariData(item){
 
 function tulisCfg(brand,slug,info,land,dat){
   const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(DASAR.aksen.atur)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`:aksenCfg();
-  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${kodeModal(dat)}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
+  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeIkonHero(land)}${kodeKarya()}${kodeModal(dat)}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
