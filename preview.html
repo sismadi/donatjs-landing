@@ -778,8 +778,10 @@ function baris(x,t,lebar,maks){
   if(out.length>maks){out.length=maks;let a=out[maks-1];while(a&&x.measureText(a+'…').width>lebar)a=a.slice(0,-1);out[maks-1]=a.replace(/[\s,.:;]+$/,'')+'…'}
   return out;
 }
-/* logo donat (sama dengan favicon), dipakai bila belum ada foto profil */
+/* bila belum ada foto profil, gambar ikon terpilih (appLanding.logo); donat hanya cadangan */
 const LOGO='M12 10C7 5 4 14 12 17 20 14 17 5 12 10M12 22A8 8 0 0112 2 8 8 0 0112 22Z';
+/* ikon bergaya garis: kalau diisi penuh, detailnya hilang */
+const IKON_GARIS=['card','database','envelope','printer'];
 async function ogCanvas(o){
   const m=seoMeta(o),p=PAL[S.palet],c=document.createElement('canvas');c.width=OG_W;c.height=OG_H;
   const x=c.getContext('2d'),F={sans:'system-ui,sans-serif',serif:'Georgia,serif',mono:'ui-monospace,monospace'}[S.font]||'sans-serif';
@@ -792,7 +794,10 @@ async function ogCanvas(o){
     const sisi=Math.min(img.width,img.height);
     x.save();x.beginPath();x.arc(970,315,170,0,7);x.clip();x.drawImage(img,(img.width-sisi)/2,(img.height-sisi)/2,sisi,sisi,800,145,340,340);x.restore();
   }else{
-    x.save();x.translate(970-12*11,315-12*11);x.scale(11,11);x.fillStyle=p.d;x.fill(new Path2D(LOGO));x.restore();
+    x.save();x.translate(970-12*11,315-12*11);x.scale(11,11);
+    const nm=o.land.logo,d=typeof svgData!=='undefined'&&typeof svgData[nm]==='string'&&svgData[nm],jalur=new Path2D(d||LOGO);
+    if(d&&IKON_GARIS.includes(nm)){x.strokeStyle=p.d;x.lineWidth=2;x.lineCap=x.lineJoin='round';x.stroke(jalur)}else{x.fillStyle=p.d;x.fill(jalur,nm==='calendar'?'evenodd':'nonzero')}
+    x.restore();
   }
   x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';
   if(!$('akar').checked){x.font=`600 26px ${F}`;x.fillText(baris(x,rows[S.i].kelompok.toUpperCase(),660,1)[0],70,90)}
