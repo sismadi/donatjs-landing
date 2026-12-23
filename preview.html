@@ -423,12 +423,12 @@ function tampilKarya(teks){
 let KARYA='';
 const kodeKarya=()=>KARYA.trim()?`\n// portofolio / blog\nvar appKarya = ${JSON.stringify(KARYA)};\n(${tampilKarya})(appKarya);\n`:'';
 /* Situs di akar: kartu katalog membuka modal dengan alamat ?p=slug. Ditulis utuh ke config.js. */
-function modalKatalog(){
+function modalKatalog(isi){
   if(window.modalHenti)window.modalHenti();
   const d=document,el=(t,s)=>{const e=d.createElement(t);if(s!=null)e.textContent=s;return e};
   const slugkan=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
   const bagian=()=>appLanding.bagian.find(b=>b.tipe==='katalog'&&b.tb==='item');
-  const data=()=>(typeof dataset!=='undefined'&&dataset.item)||[];
+  const data=()=>isi;   /* salinan baris katalog: bentuk dataset.item dari kit bukan array biasa */
   let minta=window.kySlug||new URLSearchParams(location.search).get('p')||(location.hash.match(/^#p-(.+)$/)||[])[1];
   if(minta){window.kySlug='';try{history.replaceState(null,'',location.pathname)}catch(e){}}
   const alamat=h=>{try{history.replaceState(null,'',location.pathname+h)}catch(e){}};
@@ -460,7 +460,11 @@ function modalKatalog(){
   window.modalHenti=()=>{removeEventListener('click',klik,true);removeEventListener('keydown',esc);tutup()};
   if(minta)addEventListener('load',()=>setTimeout(()=>{const x=data().find(x=>slugkan(x.slug)===minta);if(x)buka(x)},300));
 }
-const kodeModal=()=>$('akar').checked&&!KARYA.trim()?`\n// modal katalog\n(${modalKatalog})();\n`:'';
+const kodeModal=dat=>{
+  if(!$('akar').checked||KARYA.trim())return '';
+  let isi=[];try{isi=new Function('_T',dat+';return dataset.item')(window._T)}catch(e){}
+  return isi.length?`\n// modal katalog\n(${modalKatalog})(${JSON.stringify(isi)});\n`:'';
+};
 /* tabel katalog asli (bukan modul contoh) menjadi teks portofolio */
 function karyaDariData(item){
   if(!item||!item.length||item.every(x=>/\?m=\d+$/.test(x.slug)))return '';
@@ -469,7 +473,7 @@ function karyaDariData(item){
 
 function tulisCfg(brand,slug,info,land,dat){
   const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(DASAR.aksen.atur)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`:aksenCfg();
-  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${kodeModal()}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
+  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${kodeModal(dat)}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
