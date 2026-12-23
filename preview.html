@@ -364,8 +364,22 @@ function ikonHeroPonsel(){
   const d=document;
   if(d.getElementById('ikon-hp-css'))return;
   const st=d.head.appendChild(d.createElement('style'));st.id='ikon-hp-css';
-  /* kit menyembunyikan .lp-slide-art di layar sempit; tampilkan lagi agar ikon ponsel sama persis dengan desktop */
-  st.textContent='@media(max-width:700px){.lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto)>.lp-slide-art{display:flex;flex:none;align-self:center;margin-top:8px}.lp-slide-art>.lp-hero-bg{display:none}.lp-slide-art>.lp-ikon svg{width:150px;height:150px}}';
+  /* ponsel: ikon hero menjadi ikon latar seperti di kartu (sudut kanan bawah, miring, samar) dan tetap bereaksi terhadap kursor */
+  const s='.lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto)';
+  st.textContent='@media(max-width:700px){'+s+'>.lp-slide-art{display:block;position:absolute;bottom:-24px;right:-24px;z-index:0}'+s+'>.lp-slide-text{flex:none;position:relative;z-index:1;pointer-events:none}'+s+'>.lp-slide-text :is(a,button){pointer-events:auto}.lp-slide-art>.lp-hero-bg{display:none}.lp-slide-art>.lp-ikon{display:block;opacity:.22;transform:rotate(-15deg);transition:opacity .3s,transform .3s}.lp-slide-art>.lp-ikon svg{display:block;width:180px;height:180px}'+s+':is(:hover,:active)>.lp-slide-art>.lp-ikon{opacity:.5;transform:rotate(0deg) scale(1.08)}}@media(prefers-reduced-motion:reduce){.lp-slide-art>.lp-ikon{transition:none}}';
+  /* tinggi hero ponsel mengikuti teks slide terpanjang, sehingga sama di semua slide; hero.tinggiPonsel tetap didahulukan */
+  const ponsel=matchMedia('(max-width:700px)'),lihat=window.ResizeObserver&&new ResizeObserver(()=>atur());
+  const atur=()=>{
+    const w=d.querySelector('.lp-solo');if(!w||(appLanding.hero||{}).tinggiPonsel)return;
+    const teks=[...w.querySelectorAll('.lp-slide>.lp-slide-text')];
+    const split=teks.length&&teks.every(t=>!t.parentElement.matches('.lh-tengah,.lh-polos,.lh-foto'));
+    const tinggi=split&&Math.max(...teks.map(t=>t.offsetHeight));
+    if(ponsel.matches&&tinggi)w.style.setProperty('--lpH',(tinggi+96)+'px');else w.style.removeProperty('--lpH');
+  };
+  const pasang=()=>{if(lihat)d.querySelectorAll('.lp-slide-text').forEach(t=>lihat.observe(t));atur()};
+  const isi=d.getElementById('content');
+  if(isi)new MutationObserver(pasang).observe(isi,{childList:true,subtree:true});
+  ponsel.addEventListener('change',atur);addEventListener('load',pasang);pasang();
 }
 const kodeIkonHero=land=>(land.slides||[]).some(x=>x.art)?`\n// ikon hero di layar ponsel\n(${ikonHeroPonsel})();\n`:'';
 
