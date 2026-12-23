@@ -101,6 +101,13 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 
   <label><input id="akar" type="checkbox"> Terbit di akar situs (alamat tanpa /niche/)</label>
 
+  <details style="margin:8px 0">
+    <summary>Portofolio / blog</summary>
+    <p style="font-size:12px;margin:6px 0">Baris pertama = judul. Opsional: <code>kelompok:</code>, <code>tautan:</code>, <code>slug:</code>. Lalu isi. Pisahkan tulisan dengan baris <code>---</code>.</p>
+    <textarea id="karya" rows="12" style="width:100%;font:12px ui-monospace,monospace;background:var(--bg);color:var(--tx)"></textarea>
+    <button id="pasangkarya" type="button">Terapkan portofolio</button>
+  </details>
+
   <div class="btns">
     <button id="bukacfg" type="button">Unggah config.js (buka dan edit)</button>
     <input id="berkascfg" type="file" accept=".js" multiple hidden>
@@ -353,9 +360,77 @@ function kodeProfil(land){
   return `\n// foto profil di blok kontak\nvar appProfil = ${JSON.stringify(PROFIL)};\n(function(){var s=document.getElementById('profil-css')||document.head.appendChild(document.createElement('style'));s.id='profil-css';s.textContent=${JSON.stringify(css)};})();\n`;
 }
 
+/* Portofolio/blog: ditulis utuh ke config.js, jadi tidak bergantung pada katalog landing.js. */
+function tampilKarya(teks){
+  const d=document,el=(t,c,s)=>{const e=d.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+  const slugkan=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+  const data=teks.split(/^---\s*$/m).map(b=>{
+    const r=b.trim().split('\n'),x={judul:(r.shift()||'').replace(/^#\s*/,'').trim(),kelompok:'Artikel',tautan:'',slug:''};
+    let m;while(r.length&&(m=r[0].match(/^(kelompok|tautan|slug)\s*:\s*(.*)$/i))){x[m[1].toLowerCase()]=m[2].trim();r.shift()}
+    x.isi=r.join('\n').trim();x.slug=slugkan(x.slug||x.judul);return x}).filter(x=>x.judul);
+  const pakai={};data.forEach(x=>{const n=pakai[x.slug]=(pakai[x.slug]||0)+1;if(n>1)x.slug+='-'+n});
+  ['karya','karya-modal','karya-css'].forEach(i=>{const e=d.getElementById(i);if(e)e.remove()});
+  if(window.karyaHenti)window.karyaHenti();
+  if(!data.length)return;
+  let minta=window.kySlug||new URLSearchParams(location.search).get('p')||(location.hash.match(/^#p-(.+)$/)||[])[1];window.kySlug='';
+  if(location.search||/^#p-/.test(location.hash))try{history.replaceState(null,'',location.pathname)}catch(e){}
+  const st=el('style');st.id='karya-css';
+  st.textContent='#karya{padding:40px 16px;max-width:1080px;margin:0 auto;scroll-margin-top:80px}#karya h2{margin:0 0 16px}'
+   +'#karya input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}'
+   +'.ky-chip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ky-chip button{border:1px solid #cbd5e1;border-radius:99px;padding:6px 14px;background:#fff;color:#111;cursor:pointer}'
+   +'.ky-chip button[aria-pressed=true]{background:var(--pDarkColor,#064789);color:#fff}'
+   +'.ky-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}'
+   +'.ky-grid button{text-align:left;border:1px solid #cbd5e1;border-radius:14px;padding:16px;background:#fff;color:#111;cursor:pointer;font:inherit}.ky-grid small{display:block;color:var(--pDarkColor,#064789);margin-bottom:6px}'
+   +'#karya-modal{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}'
+   +'#karya-modal>div{background:#fff;color:#111;border-radius:14px;max-width:720px;width:100%;max-height:85vh;overflow:auto;padding:24px;line-height:1.6}#karya-modal p{white-space:pre-line}';
+  d.head.appendChild(st);
+  const sec=el('section');sec.id='karya';sec.appendChild(el('h2','','Karya dan tulisan'));
+  const cari=el('input');cari.type='search';cari.placeholder='Cari karya atau artikel';cari.setAttribute('aria-label',cari.placeholder);
+  const chip=el('div','ky-chip'),grid=el('div','ky-grid');let pilih='Semua';
+  const gambar=()=>{
+    const q=cari.value.toLowerCase();grid.textContent='';
+    data.filter(x=>(pilih==='Semua'||x.kelompok===pilih)&&(x.judul+' '+x.kelompok+' '+x.isi).toLowerCase().includes(q)).forEach(x=>{
+      const k=el('button');k.type='button';k.appendChild(el('small','',x.kelompok));k.appendChild(el('b','',x.judul));k.onclick=()=>buka(x);grid.appendChild(k)});
+    if(!grid.firstChild)grid.appendChild(el('p','','Tidak ada yang cocok.'));
+  };
+  ['Semua'].concat([...new Set(data.map(x=>x.kelompok))]).forEach(n=>{const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed',n===pilih);
+    b.onclick=()=>{pilih=n;[...chip.children].forEach(c=>c.setAttribute('aria-pressed',c===b));gambar()};chip.appendChild(b)});
+  cari.oninput=gambar;[cari,chip,grid].forEach(e=>sec.appendChild(e));gambar();
+  const alamat=h=>{try{history.replaceState(null,'',location.pathname+h)}catch(e){}};
+  const tutup=()=>{const m=d.getElementById('karya-modal');if(m){m.remove();alamat('')}};
+  function buka(x){
+    tutup();const m=el('div');m.id='karya-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+    const k=el('div'),t=el('button','','Tutup');t.type='button';t.onclick=tutup;
+    k.appendChild(t);k.appendChild(el('h2','',x.judul));k.appendChild(el('small','',x.kelompok));
+    x.isi.split(/\n\s*\n/).filter(Boolean).forEach(p=>k.appendChild(el('p','',p)));
+    if(/^https?:\/\//i.test(x.tautan)){const a=el('a','','Buka sumber');a.href=x.tautan;a.target='_blank';a.rel='noopener';k.appendChild(a)}
+    m.appendChild(k);m.onclick=e=>{if(e.target===m)tutup()};d.body.appendChild(m);alamat('?p='+x.slug);t.focus();
+  }
+  const dariAlamat=()=>{const x=data.find(x=>location.hash==='#p-'+x.slug);if(x)buka(x)};   /* tautan lama #p-slug */
+  const esc=e=>{if(e.key==='Escape')tutup()};
+  const wadah=d.getElementById('content');
+  const pasang=()=>{
+    if(!wadah||sec.isConnected||!wadah.firstElementChild)return;
+    const sebelum=d.getElementById('edukasi')||d.getElementById('kontak')||d.getElementById('pesan');
+    if(sebelum&&wadah.contains(sebelum))sebelum.parentNode.insertBefore(sec,sebelum);else wadah.appendChild(sec);
+    /* dibuka setelah halaman dirender, agar router tidak sempat membaca ?p= */
+    const x=data.find(x=>x.slug===minta);minta='';if(x)setTimeout(()=>buka(x),0);
+  };
+  const pantau=new MutationObserver(pasang);if(wadah)pantau.observe(wadah,{childList:true,subtree:true});pasang();
+  addEventListener('hashchange',dariAlamat);addEventListener('keydown',esc);
+  window.karyaHenti=()=>{pantau.disconnect();removeEventListener('hashchange',dariAlamat);removeEventListener('keydown',esc)};
+}
+let KARYA='';
+const kodeKarya=()=>KARYA.trim()?`\n// portofolio / blog\nvar appKarya = ${JSON.stringify(KARYA)};\n(${tampilKarya})(appKarya);\n`:'';
+/* tabel katalog asli (bukan modul contoh) menjadi teks portofolio */
+function karyaDariData(item){
+  if(!item||!item.length||item.every(x=>/\?m=\d+$/.test(x.slug)))return '';
+  return item.map(x=>[x.nama,'kelompok: '+x.kelompok,/^10\./.test(x.slug)?'tautan: https://doi.org/'+x.slug:'',x.deskripsi].filter(Boolean).join('\n')).join('\n---\n');
+}
+
 function tulisCfg(brand,slug,info,land,dat){
   const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(DASAR.aksen.atur)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`:aksenCfg();
-  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
+  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
@@ -375,7 +450,7 @@ function indexHtml(o){
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<script>/* buang ?v=2, ?fbclid= dll. agar router tidak menampilkan 404 */if(location.search)history.replaceState(null,'',location.pathname+location.hash)<\/script>
+<script>/* buang ?v=2, ?fbclid= dll. agar router tidak menampilkan 404 */var p=new URLSearchParams(location.search).get('p');if(p)window.kySlug=p;if(location.search)history.replaceState(null,'',location.pathname+location.hash)<\/script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>${e(judul)}</title>
 <meta name="description" content="${e(desk)}">
@@ -457,6 +532,8 @@ function perbarui(fr,o){
     w.eval(o.dat);                       /* dataset baru (modul niche) */
     const lama=w.document.getElementById('profil-css');if(lama)lama.remove();
     w.eval(kodeProfil(o.land));
+    if(w.karyaHenti){w.karyaHenti();w.document.getElementById('karya')?.remove()}
+    w.eval(kodeKarya());
     gantiIsi(w.appInfo,o.info,w);gantiIsi(w.appLanding,o.land,w);
     if(w.gen&&w.gen.hero)w.gen.hero(w.appLanding);   /* hero.gen -> foto penanda, diganti ilustrasi setelah render (gen.js) */
     w.landing.controller.landing();      /* render ulang #content, palet, gerak, slider */
@@ -532,6 +609,7 @@ $('berkasprofil').onchange=async e=>{
 };
 $('hapusprofil').onclick=()=>{PROFIL='';render();$('info').textContent='Foto profil dihapus.'};
 $('akar').onchange=render;
+$('pasangkarya').onclick=()=>{KARYA=$('karya').value.replace(/\r/g,'');render();$('info').textContent=KARYA.trim()?'Portofolio diterapkan. Unduh ulang config.js atau HTML SEO.':'Portofolio dikosongkan.'};
 $('dlcfg').onclick=()=>unduh('config.js',last.cfg);
 $('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dalam satu folder.'};
 /* robots.txt & sitemap.xml untuk niche yang dipilih; keduanya ditaruh di akar domain */
@@ -717,7 +795,7 @@ function rapikanAkar(o){
     L.bagian=L.bagian.filter(b=>b.tipe!=='katalog'||b.tb!=='item');
     o.dat=tulisData(o.brand,[]);
   }
-  const buntu=u=>String(u).includes('{demo}')||(contoh&&String(u)==='#katalog');
+  const buntu=u=>String(u).includes('{demo}')||(contoh&&String(u).replace('#','')==='katalog');
   const saring=t=>(t||[]).filter(x=>!buntu(x[1]));
   if(L.nav)L.nav.tautan=saring(L.nav.tautan);
   if(L.footer&&L.footer.tautan)L.footer.tautan=saring(L.footer.tautan);
@@ -727,7 +805,15 @@ function rapikanAkar(o){
 
 function bangun(){
   const o=bangunGabung();
-  if($('akar').checked){rapikanAkar(o);o.cfg=tulisCfg(o.brand,rows[S.i].slug,o.info,o.land,o.dat)}
+  const akar=$('akar').checked,punya=!!KARYA.trim();
+  if(punya){   /* portofolio menggantikan katalog modul */
+    const L=o.land,ganti=t=>(t||[]).map(x=>String(x[1]).replace('#','')==='katalog'?[x[0],String(x[1]).replace('katalog','karya')]:x);
+    L.bagian=L.bagian.filter(b=>b.tipe!=='katalog'||b.tb!=='item');o.dat=tulisData(o.brand,[]);
+    if(L.nav){L.nav.tautan=ganti(L.nav.tautan);if(!L.nav.tautan.some(x=>x[1]==='karya'))L.nav.tautan.splice(Math.max(L.nav.tautan.length-1,0),0,['Karya','karya'])}
+    (L.slides||[]).concat(L.bagian).forEach(b=>{if(b.tombol&&Array.isArray(b.tombol[0]))b.tombol=ganti(b.tombol)});
+  }
+  if(akar)rapikanAkar(o);
+  if(akar||punya)o.cfg=tulisCfg(o.brand,rows[S.i].slug,o.info,o.land,o.dat);
   return o;
 }
 function bangunGabung(){
@@ -794,7 +880,7 @@ function pakaiKonfig(i,info,L,aksen,dat){
   render();
 }
 /* berkas dijalankan di lingkup fungsi; hanya variabel yang dikenal diambil */
-const baca=t=>new Function('_T',t+'\n;return {info:typeof appInfo!=="undefined"?appInfo:null,land:typeof appLanding!=="undefined"?appLanding:null,aksen:typeof appAksen!=="undefined"?{palet:typeof appAksenPalet!=="undefined"?appAksenPalet:{},atur:appAksen}:null,data:typeof dataset!=="undefined"?dataset:null,versi:typeof datasetVersi!=="undefined"?datasetVersi:null,profil:typeof appProfil!=="undefined"?appProfil:"",akar:typeof appAkar!=="undefined"&&appAkar}')(window._T);
+const baca=t=>new Function('_T',t+'\n;return {info:typeof appInfo!=="undefined"?appInfo:null,land:typeof appLanding!=="undefined"?appLanding:null,aksen:typeof appAksen!=="undefined"?{palet:typeof appAksenPalet!=="undefined"?appAksenPalet:{},atur:appAksen}:null,data:typeof dataset!=="undefined"?dataset:null,versi:typeof datasetVersi!=="undefined"?datasetVersi:null,profil:typeof appProfil!=="undefined"?appProfil:"",akar:typeof appAkar!=="undefined"&&appAkar,karya:typeof appKarya!=="undefined"?appKarya:""}')(window._T);
 /* Buka berkas; bila peramban mendukung (Chrome, Edge), berkas dipantau dan pratinjau ikut berubah setelah disimpan. */
 let pantauan=0;
 const hentikanPantau=()=>{clearInterval(pantauan);pantauan=0};
@@ -812,6 +898,8 @@ async function bukaBerkas(files){
     const asing=i<0;
     if(asing)i=S.i;   /* config buatan sendiri: pakai niche yang sedang aktif */
     PROFIL=c.profil;
+    let isiData=[];try{isiData=new Function('_T',dat+';return dataset.item')(window._T)}catch(e){}
+    KARYA=c.karya||karyaDariData(isiData);$('karya').value=KARYA;
     $('akar').checked=asing||c.akar;
     pakaiKonfig(i,c.info,c.land,c.aksen,dat);
     $('info').textContent=(asing?'Konfigurasi dibuka (niche tidak dikenali, dasar: '+rows[i].slug+')':'Konfigurasi '+rows[i].slug+' dibuka')+(dat?' beserta datanya':'. Berkas tanpa data katalog; memakai data niche')+'.';
