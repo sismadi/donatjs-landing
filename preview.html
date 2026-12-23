@@ -790,7 +790,7 @@ function gabung3(lama,a,b){
 function rapikanAkar(o){
   const L=o.land;
   let item=[];try{item=new Function('_T',o.dat+';return dataset.item')(window._T)}catch(e){}
-  const contoh=item.length>0&&item.every(x=>/^[a-z0-9-]+\?m=\d+$/.test(x.slug));
+  const contoh=!DASAR&&item.length>0&&item.every(x=>/^[a-z0-9-]+\?m=\d+$/.test(x.slug));
   if(contoh){
     L.bagian=L.bagian.filter(b=>b.tipe!=='katalog'||b.tb!=='item');
     o.dat=tulisData(o.brand,[]);
