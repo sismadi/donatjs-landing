@@ -422,6 +422,44 @@ function tampilKarya(teks){
 }
 let KARYA='';
 const kodeKarya=()=>KARYA.trim()?`\n// portofolio / blog\nvar appKarya = ${JSON.stringify(KARYA)};\n(${tampilKarya})(appKarya);\n`:'';
+/* Situs di akar: kartu katalog membuka modal dengan alamat ?p=slug. Ditulis utuh ke config.js. */
+function modalKatalog(){
+  if(window.modalHenti)window.modalHenti();
+  const d=document,el=(t,s)=>{const e=d.createElement(t);if(s!=null)e.textContent=s;return e};
+  const slugkan=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+  const bagian=()=>appLanding.bagian.find(b=>b.tipe==='katalog'&&b.tb==='item');
+  const data=()=>(typeof dataset!=='undefined'&&dataset.item)||[];
+  let minta=window.kySlug||new URLSearchParams(location.search).get('p')||(location.hash.match(/^#p-(.+)$/)||[])[1];
+  if(minta){window.kySlug='';try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  const alamat=h=>{try{history.replaceState(null,'',location.pathname+h)}catch(e){}};
+  const tutup=()=>{const m=d.getElementById('modul-modal');if(m){m.remove();alamat('')}};
+  function buka(x){
+    tutup();
+    const m=el('div'),k=el('div'),t=el('button','Tutup');m.id='modul-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+    m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    k.style.cssText='background:#fff;color:#111;border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:24px;line-height:1.6';
+    t.type='button';t.onclick=tutup;
+    [t,el('h2',x.nama),el('small',x.kelompok),el('p',x.deskripsi)].forEach(e=>k.appendChild(e));
+    if(/^https?:\/\//i.test(x.slug)){const a=el('a','Buka sumber');a.href=x.slug;a.target='_blank';a.rel='noopener';k.appendChild(a)}
+    m.appendChild(k);m.onclick=e=>{if(e.target===m)tutup()};d.body.appendChild(m);alamat('?p='+slugkan(x.slug));t.focus();
+  }
+  /* kartu dikenali dari teks slug atau nama di dalamnya, jadi tidak bergantung pada kelas buatan kit */
+  const klik=e=>{
+    const b=bagian(),tb=e.target.closest&&e.target.closest('a,button');
+    if(!b||!tb||tb.textContent.trim()!==(b.tombol||'Lihat')||!tb.closest('#'+b.id))return;
+    for(let n=tb.parentElement;n&&n.id!==b.id;n=n.parentElement){
+      const t=n.textContent,cocok=data().filter(x=>new RegExp(x.slug.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![0-9])').test(t));
+      const hasil=cocok.length?cocok:data().filter(x=>t.includes(x.nama));
+      if(hasil.length===1){e.preventDefault();e.stopImmediatePropagation();buka(hasil[0]);return}
+      if(hasil.length>1)return;
+    }
+  };
+  const esc=e=>{if(e.key==='Escape')tutup()};
+  addEventListener('click',klik,true);addEventListener('keydown',esc);
+  window.modalHenti=()=>{removeEventListener('click',klik,true);removeEventListener('keydown',esc);tutup()};
+  if(minta)addEventListener('load',()=>setTimeout(()=>{const x=data().find(x=>slugkan(x.slug)===minta);if(x)buka(x)},300));
+}
+const kodeModal=()=>$('akar').checked&&!KARYA.trim()?`\n// modal katalog\n(${modalKatalog})();\n`:'';
 /* tabel katalog asli (bukan modul contoh) menjadi teks portofolio */
 function karyaDariData(item){
   if(!item||!item.length||item.every(x=>/\?m=\d+$/.test(x.slug)))return '';
@@ -430,7 +468,7 @@ function karyaDariData(item){
 
 function tulisCfg(brand,slug,info,land,dat){
   const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(DASAR.aksen.atur)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`:aksenCfg();
-  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
+  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${kodeModal()}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
@@ -789,13 +827,7 @@ function gabung3(lama,a,b){
 /* Situs sendiri (akar) tidak punya demo aplikasi: buang modul contoh niche dan tautan demo, agar tidak ada tautan buntu. */
 function rapikanAkar(o){
   const L=o.land;
-  let item=[];try{item=new Function('_T',o.dat+';return dataset.item')(window._T)}catch(e){}
-  const contoh=!DASAR&&item.length>0&&item.every(x=>/^[a-z0-9-]+\?m=\d+$/.test(x.slug));
-  if(contoh){
-    L.bagian=L.bagian.filter(b=>b.tipe!=='katalog'||b.tb!=='item');
-    o.dat=tulisData(o.brand,[]);
-  }
-  const buntu=u=>String(u).includes('{demo}')||(contoh&&String(u).replace('#','')==='katalog');
+  const buntu=u=>String(u).includes('{demo}');   /* katalog dan datanya tetap */
   const saring=t=>(t||[]).filter(x=>!buntu(x[1]));
   if(L.nav)L.nav.tautan=saring(L.nav.tautan);
   if(L.footer&&L.footer.tautan)L.footer.tautan=saring(L.footer.tautan);
