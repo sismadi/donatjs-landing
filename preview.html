@@ -148,10 +148,10 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script src="https://kit.donat.id/svg/svg.js?v=2026-12-08f"></script>
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
-const VER='2026-12-20b', KIT='https://kit.donat.id/';
+const VER='2026-12-24b', KIT='https://kit.donat.id/';
 const GEN=KIT+'svg/';   /* generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit; versi mengikuti VER */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
-   Palet baru di style.css (dan landing.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
+   Palet baru di style.css (dan app.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
 const PAL={
  laut:{n:'Laut',c:'#427aa1',d:'#064789',l:'#ebf2fa'},
  hutan:{n:'Hutan',c:'#2e7d5b',d:'#14532d',l:'#e8f5ee'},
@@ -215,7 +215,7 @@ const AKS={
   {pada:'.card.aksen',gen:['b-gra','b-don','b-pie'],ukuran:40,posisi:{kanan:14,bawah:8},opasitas:.55}]};
 /* gradien latar ilustrasi hero selalu mengikuti tema (sama dengan style.css learn dan shop) */
 const AKS_CSS='.lp-hero-gen svg.gen-svg linearGradient stop:first-child{stop-color:var(--pColor)!important}.lp-hero-gen svg.gen-svg linearGradient stop:last-child{stop-color:var(--pDarkColor)!important}';
-const aksenCfg=()=>S.aksen==='mati'?'':`\n// Warna aksen dan latar gen.js (aksen.js dari kit); hapus blok ini dan baris aksen.js di index.html untuk kembali polos, atau buka dengan ?polos\nvar appAksenPalet = ${JSON.stringify(AKS_PALET)};\nvar appAksen = ${JSON.stringify(AKS)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`;
+const aksenCfg=()=>S.aksen==='mati'?'':`\n// Warna aksen dan latar gen.js (aksen.js dari kit); hapus blok ini dan baris aksen.js di index.html untuk kembali polos, atau buka dengan ?polos\nvar appAksenPalet = ${JSON.stringify(AKS_PALET)};\nvar appAksen = ${JSON.stringify(AKS)};\n`;
 const aksenCss=()=>S.aksen==='mati'?'':`<style id="aksen-grad">${AKS_CSS}</style>\n`;
 const aksenJs=()=>S.aksen==='mati'?[]:[KIT+'aksen.js?v='+VER];
 
@@ -360,29 +360,6 @@ function kodeProfil(land){
   return `\n// foto profil di blok kontak\nvar appProfil = ${JSON.stringify(PROFIL)};\n(function(){var s=document.getElementById('profil-css')||document.head.appendChild(document.createElement('style'));s.id='profil-css';s.textContent=${JSON.stringify(css)};})();\n`;
 }
 
-function ikonHeroPonsel(){
-  const d=document;
-  if(d.getElementById('ikon-hp-css'))return;
-  const st=d.head.appendChild(d.createElement('style'));st.id='ikon-hp-css';
-  /* ponsel: ikon hero menjadi ikon latar seperti di kartu (sudut kanan bawah, miring, samar) dan tetap bereaksi terhadap kursor */
-  const s='.lp-slide:not(.lh-tengah):not(.lh-polos):not(.lh-foto)';
-  st.textContent='@media(max-width:700px){'+s+'>.lp-slide-art{display:block;position:absolute;bottom:-24px;right:-24px;z-index:0}'+s+'>.lp-slide-text{flex:none;position:relative;z-index:1;pointer-events:none}'+s+'>.lp-slide-text :is(a,button){pointer-events:auto}.lp-slide-art>.lp-hero-bg{display:none}.lp-slide-art>.lp-ikon{display:block;opacity:.22;transform:rotate(-15deg);transition:opacity .3s,transform .3s}.lp-slide-art>.lp-ikon svg{display:block;width:180px;height:180px}'+s+':is(:hover,:active)>.lp-slide-art>.lp-ikon{opacity:.5;transform:rotate(0deg) scale(1.08)}}@media(prefers-reduced-motion:reduce){.lp-slide-art>.lp-ikon{transition:none}}';
-  /* tinggi hero ponsel mengikuti teks slide terpanjang, sehingga sama di semua slide; hero.tinggiPonsel tetap didahulukan */
-  const ponsel=matchMedia('(max-width:700px)'),lihat=window.ResizeObserver&&new ResizeObserver(()=>atur());
-  const atur=()=>{
-    const w=d.querySelector('.lp-solo');if(!w||(appLanding.hero||{}).tinggiPonsel)return;
-    const teks=[...w.querySelectorAll('.lp-slide>.lp-slide-text')];
-    const split=teks.length&&teks.every(t=>!t.parentElement.matches('.lh-tengah,.lh-polos,.lh-foto'));
-    const tinggi=split&&Math.max(...teks.map(t=>t.offsetHeight));
-    if(ponsel.matches&&tinggi)w.style.setProperty('--lpH',(tinggi+96)+'px');else w.style.removeProperty('--lpH');
-  };
-  const pasang=()=>{if(lihat)d.querySelectorAll('.lp-slide-text').forEach(t=>lihat.observe(t));atur()};
-  const isi=d.getElementById('content');
-  if(isi)new MutationObserver(pasang).observe(isi,{childList:true,subtree:true});
-  ponsel.addEventListener('change',atur);addEventListener('load',pasang);pasang();
-}
-const kodeIkonHero=land=>(land.slides||[]).some(x=>x.art)?`\n// ikon hero di layar ponsel\n(${ikonHeroPonsel})();\n`:'';
-
 /* Portofolio/blog: ditulis utuh ke config.js, jadi tidak bergantung pada katalog landing.js. */
 function tampilKarya(teks){
   const d=document,el=(t,c,s)=>{const e=d.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
@@ -445,49 +422,6 @@ function tampilKarya(teks){
 }
 let KARYA='';
 const kodeKarya=()=>KARYA.trim()?`\n// portofolio / blog\nvar appKarya = ${JSON.stringify(KARYA)};\n(${tampilKarya})(appKarya);\n`:'';
-/* Situs di akar: kartu katalog membuka modal dengan alamat ?p=slug. Ditulis utuh ke config.js. */
-function modalKatalog(isi){
-  if(window.modalHenti)window.modalHenti();
-  const d=document,el=(t,s)=>{const e=d.createElement(t);if(s!=null)e.textContent=s;return e};
-  const slugkan=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
-  const bagian=()=>appLanding.bagian.find(b=>b.tipe==='katalog'&&b.tb==='item');
-  const data=()=>isi;   /* salinan baris katalog: bentuk dataset.item dari kit bukan array biasa */
-  let minta=window.kySlug||new URLSearchParams(location.search).get('p')||(location.hash.match(/^#p-(.+)$/)||[])[1];
-  if(minta){window.kySlug='';try{history.replaceState(null,'',location.pathname)}catch(e){}}
-  const alamat=h=>{try{history.replaceState(null,'',location.pathname+h)}catch(e){}};
-  const tutup=()=>{const m=d.getElementById('modul-modal');if(m){m.remove();alamat('')}};
-  function buka(x){
-    tutup();
-    const m=el('div'),k=el('div'),t=el('button','Tutup');m.id='modul-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
-    m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-    k.style.cssText='background:#fff;color:#111;border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:24px;line-height:1.6';
-    t.type='button';t.onclick=tutup;
-    [t,el('h2',x.nama),el('small',x.kelompok),el('p',x.deskripsi)].forEach(e=>k.appendChild(e));
-    if(/^https?:\/\//i.test(x.slug)){const a=el('a','Buka sumber');a.href=x.slug;a.target='_blank';a.rel='noopener';k.appendChild(a)}
-    m.appendChild(k);m.onclick=e=>{if(e.target===m)tutup()};d.body.appendChild(m);alamat('?p='+slugkan(x.slug));t.focus();
-  }
-  /* kartu dikenali dari teks slug atau nama di dalamnya, jadi tidak bergantung pada kelas maupun tag buatan kit */
-  const klik=e=>{
-    const bg=bagian();if(!bg||!e.target.closest||e.target.closest('input,select,textarea,label,#modul-modal'))return;
-    const label=bg.tombol||'Lihat';let tombol=false;
-    for(let n=e.target;n&&n!==d.body;n=n.parentElement){
-      const t=n.textContent.trim();
-      if(t.length<=label.length+4&&t.includes(label))tombol=true;
-      const cocok=data().filter(x=>new RegExp(x.slug.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![0-9])').test(t));
-      const hasil=cocok.length?cocok:data().filter(x=>t.includes(x.nama));
-      if(hasil.length){if(tombol&&hasil.length===1){e.preventDefault();e.stopImmediatePropagation();buka(hasil[0])}return}
-    }
-  };
-  const esc=e=>{if(e.key==='Escape')tutup()};
-  addEventListener('click',klik,true);addEventListener('keydown',esc);
-  window.modalHenti=()=>{removeEventListener('click',klik,true);removeEventListener('keydown',esc);tutup()};
-  if(minta)addEventListener('load',()=>setTimeout(()=>{const x=data().find(x=>slugkan(x.slug)===minta);if(x)buka(x)},300));
-}
-const kodeModal=dat=>{
-  if(!$('akar').checked||KARYA.trim())return '';
-  let isi=[];try{isi=new Function('_T',dat+';return dataset.item')(window._T)}catch(e){}
-  return isi.length?`\n// modal katalog\n(${modalKatalog})(${JSON.stringify(isi)});\n`:'';
-};
 /* tabel katalog asli (bukan modul contoh) menjadi teks portofolio */
 function karyaDariData(item){
   if(!item||!item.length||item.every(x=>/\?m=\d+$/.test(x.slug)))return '';
@@ -495,8 +429,11 @@ function karyaDariData(item){
 }
 
 function tulisCfg(brand,slug,info,land,dat){
-  const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(DASAR.aksen.atur)};\nappAksen.warna = appAksenPalet[appLanding.tema.palet] || {};\n`:aksenCfg();
-  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeIkonHero(land)}${kodeKarya()}${kodeModal(dat)}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
+  /* perilaku halaman ditulis sebagai data; kodenya ada di kit (app.js, landing.css) */
+  if((land.slides||[]).some(x=>x.art))land.hero=Object.assign({},land.hero,{ponsel:'latar'});
+  land.bagian.forEach(b=>{if(b.tipe==='katalog'){if($('akar').checked&&!KARYA.trim())b.modal=true;else delete b.modal}});
+  const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(Object.assign({},DASAR.aksen.atur,{warna:undefined}))};\n`:aksenCfg();
+  return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }
 
 /* ---- Satu index.html bersama, dirakit dari kit ---- */
