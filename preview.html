@@ -148,7 +148,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script src="https://kit.donat.id/svg/svg.js?v=2026-12-08f"></script>
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
-const VER='2026-12-25b', KIT='https://kit.donat.id/';
+const VER='2026-12-25d', KIT='https://kit.donat.id/';
 const GEN=KIT+'svg/';   /* generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit; versi mengikuti VER */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
    Palet baru di style.css (dan app.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
@@ -291,7 +291,8 @@ function bangunBaru(){
   let mod=r.modul?r.modul.split('|').map(x=>x.trim()).filter(Boolean).slice(0,6):(kal.includes(':')?kal.split(':').slice(1).join(':'):kal).split(/,| dan /).map(x=>x.trim()).filter(Boolean).slice(0,6);
   const pad=['Pencarian dan filter','Cetak siap pakai','Ekspor dan impor CSV'];
   while(mod.length<3)mod.push(pad[mod.length]);
-  const items=mod.map((m,i)=>[r.slug+'?m='+i,cap(m),i<3?'Fitur inti':'Pelengkap','Sudah tersedia di '+brand+'.']);
+  const menu=(window.appRute||[]).filter(x=>x[0]===r.slug);   /* rute asli dari landing.data.js */
+  const items=menu.length?menu.map(x=>[r.slug+'/?'+x[2],x[1],'Menu aplikasi',x[3]]):mod.map((m,i)=>[r.slug+'?m='+i,cap(m),i<3?'Fitur inti':'Pelengkap','Sudah tersedia di '+brand+'.']);
   const st=r.status?r.status.split('|').map(x=>x.trim()).filter(Boolean):g.st,pre=(r.nama.charAt(0)||'A').toUpperCase()+'-';
   const b=Math.max(0,+S.harga||0),pk=[b,Math.round(b*2.5/1000)*1000,b*8];
   const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:PAL[S.palet].d,[st[2]]:'#2e9e5b'}};
@@ -321,7 +322,7 @@ function bangunBaru(){
           catatan:'Alur: '+st.join(', ')+'. Ini tiruan singkat;',buka:['buka aplikasi aslinya','{demo}'+r.slug],nama:NAMA,
           tiket:[[pre+'001',NAMA[0],st[2],1],[pre+'002',NAMA[1],st[1],2],[pre+'003',NAMA[2],st[0]]]},
      tombol:[['Pesan sekarang','{kontak}'],['Lihat daftar','#katalog']]},
-    {tipe:'katalog',id:'katalog',eyebrow:'Isi aplikasi',judul:'Modul di '+brand+'.',tb:'item',kunci:'slug',per:'kelompok',desk:'deskripsi',cari:'Cari modul',tombol:'Lihat',ikonBawaan:ic,ikon:{'Fitur inti':ic,'Pelengkap':'check'}},
+    {tipe:'katalog',id:'katalog',eyebrow:'Isi aplikasi',judul:'Modul di '+brand+'.',tb:'item',kunci:'slug',per:'kelompok',desk:'deskripsi',cari:'Cari modul',tombol:'Lihat',modal:true,buka:'Buka aplikasi',ikonBawaan:ic,ikon:{'Fitur inti':ic,'Pelengkap':'check'}},
     {tipe:'harga',id:'harga',ikonPos:'ka',eyebrow:'Harga',judul:'Bayar sekali, pakai hari ini.',teks:'Tanpa biaya server karena memang tidak ada server.',catatan:'Harga dalam rupiah, sekali bayar.',paket:[
       {nama:'Dasar',ikon:P.h[0],harga:pk[0],ket:'Untuk 1 organisasi',tombol:['Pesan Dasar','{kontak}?dasar'],isi:[['Semua fitur inti',1],['Cetak dan ekspor CSV',1],['Dipasang untuk klien',0]]},
       {nama:'Plus',ikon:P.h[1],harga:pk[1],ket:'Dengan penyesuaian',pick:1,tag:'Paling populer',tombol:['Pesan Plus','{kontak}?plus'],isi:[['Semua fitur inti',1],['Nama, kolom, dan status disesuaikan',1],['Dipasang untuk klien',0]]},
@@ -431,7 +432,7 @@ function karyaDariData(item){
 function tulisCfg(brand,slug,info,land,dat){
   /* perilaku halaman ditulis sebagai data; kodenya ada di kit (app.js, landing.css) */
   if((land.slides||[]).some(x=>x.art))land.hero=Object.assign({},land.hero,{ponsel:'latar'});
-  land.bagian.forEach(b=>{if(b.tipe==='katalog'&&$('akar').checked&&!KARYA.trim())b.modal=true});
+  land.bagian.forEach(b=>{if(b.tipe==='katalog'&&!KARYA.trim())b.modal=true});
   const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(Object.assign({},DASAR.aksen.atur,{warna:undefined}))};\n`:aksenCfg();
   return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }

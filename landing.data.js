@@ -3,7 +3,7 @@
 // Satu tabel "aplikasi": slug = nama folder demo (app.donat.id/<slug>), kelompok = chip filter, deskripsi ikut pencarian.
 // kelompok bertipe text (bukan option) karena nama kelompok memuat koma. Naikkan datasetVersi bila isi atau skema berubah.
 // CATATAN: 127 baris adalah data nyata katalog (bukan 2 record contoh); lihat INSTRUKSI.md bagian 5.
-var datasetVersi = "2026-12-08b";
+var datasetVersi = "2026-12-25d";
 
 var dataset = {
   aplikasi: _T("slug|nama|kelompok|deskripsi", [
@@ -188,3 +188,14 @@ var dataset = {
     ["status-page", "Investigasi|Mitigasi|Teratasi", "chart", ""]
   ])
 };
+
+// rute menu tiap aplikasi, dibaca preview.html: kartu modul menuju app.donat.id/<slug>/?<rute>.
+// Niche tanpa baris di sini tetap memakai modul contoh yang menuju halaman awal aplikasinya.
+var appRute = [
+  ["laundry", "Beranda", "beranda/beranda/1", "Halaman awal aplikasi."],
+  ["laundry", "Dashboard", "beranda/dashboard/1", "Ringkasan dan grafik."],
+  ["laundry", "Pelanggan", "m_pelanggan/m_pelanggan/1", "Data master pelanggan."],
+  ["laundry", "Order", "m_order/m_order/1", "Order cucian dengan status bertahap."],
+  ["laundry", "Laporan", "lap/bulanan/semua", "Laporan bulanan."],
+  ["laundry", "Profil", "beranda/profil/1", "Profil pengguna."]
+];
