@@ -148,7 +148,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script src="https://kit.donat.id/svg/svg.js?v=2026-12-08f"></script>
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
-const VER='2026-12-24c', KIT='https://kit.donat.id/';
+const VER='2026-12-25b', KIT='https://kit.donat.id/';
 const GEN=KIT+'svg/';   /* generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit; versi mengikuti VER */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
    Palet baru di style.css (dan app.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
@@ -431,7 +431,7 @@ function karyaDariData(item){
 function tulisCfg(brand,slug,info,land,dat){
   /* perilaku halaman ditulis sebagai data; kodenya ada di kit (app.js, landing.css) */
   if((land.slides||[]).some(x=>x.art))land.hero=Object.assign({},land.hero,{ponsel:'latar'});
-  land.bagian.forEach(b=>{if(b.tipe==='katalog'){if($('akar').checked&&!KARYA.trim())b.modal=true;else delete b.modal}});
+  land.bagian.forEach(b=>{if(b.tipe==='katalog'&&$('akar').checked&&!KARYA.trim())b.modal=true});
   const ak=DASAR&&DASAR.aksen&&S.aksen!=='mati'?`\nvar appAksenPalet = ${JSON.stringify(DASAR.aksen.palet)};\nvar appAksen = ${JSON.stringify(Object.assign({},DASAR.aksen.atur,{warna:undefined}))};\n`:aksenCfg();
   return `/* config.js - ${brand} · ${slug} (dibuat oleh preview.html) */\nvar appInfo = ${JSON.stringify(info,null,1)};\n\nvar appLanding = ${JSON.stringify(land)};\n${ak}${dat}${kodeProfil(land)}${kodeKarya()}${$('akar').checked?'\nvar appAkar = true;\n':''}`;
 }
@@ -901,7 +901,9 @@ async function bukaBerkas(files){
     if(asing)i=S.i;   /* config buatan sendiri: pakai niche yang sedang aktif */
     PROFIL=c.profil;
     let isiData=[];try{isiData=new Function('_T',dat+';return dataset.item')(window._T)}catch(e){}
-    KARYA=c.karya||karyaDariData(isiData);$('karya').value=KARYA;
+    /* config yang sudah punya katalog tetap memakai katalog dan modal kit; kecuali data lama berisi artikel DOI */
+    const berkatalog=(c.land.bagian||[]).some(b=>b.tipe==='katalog'&&b.tb==='item');
+    KARYA=c.karya||(berkatalog&&!isiData.some(x=>/^10\./.test(x.slug))?'':karyaDariData(isiData));$('karya').value=KARYA;
     $('akar').checked=asing||c.akar;
     pakaiKonfig(i,c.info,c.land,c.aksen,dat);
     $('info').textContent=(asing?'Konfigurasi dibuka (niche tidak dikenali, dasar: '+rows[i].slug+')':'Konfigurasi '+rows[i].slug+' dibuka')+(dat?' beserta datanya':'. Berkas tanpa data katalog; memakai data niche')+'.';
