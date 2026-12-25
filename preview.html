@@ -148,7 +148,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script src="https://kit.donat.id/svg/svg.js?v=2026-12-08f"></script>
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
-const VER='2026-12-25d', KIT='https://kit.donat.id/';
+const VER='2026-12-25e', KIT='https://kit.donat.id/';
 const GEN=KIT+'svg/';   /* generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit; versi mengikuti VER */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
    Palet baru di style.css (dan app.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
@@ -291,8 +291,8 @@ function bangunBaru(){
   let mod=r.modul?r.modul.split('|').map(x=>x.trim()).filter(Boolean).slice(0,6):(kal.includes(':')?kal.split(':').slice(1).join(':'):kal).split(/,| dan /).map(x=>x.trim()).filter(Boolean).slice(0,6);
   const pad=['Pencarian dan filter','Cetak siap pakai','Ekspor dan impor CSV'];
   while(mod.length<3)mod.push(pad[mod.length]);
-  const menu=(window.appRute||[]).filter(x=>x[0]===r.slug);   /* rute asli dari landing.data.js */
-  const items=menu.length?menu.map(x=>[r.slug+'/?'+x[2],x[1],'Menu aplikasi',x[3]]):mod.map((m,i)=>[r.slug+'?m='+i,cap(m),i<3?'Fitur inti':'Pelengkap','Sudah tersedia di '+brand+'.']);
+  const menu=(window.appRute||{})[r.slug]||[];   /* rute asli dari landing.data.js */
+  const items=menu.length?menu.map(x=>[r.slug+'/?'+x[1],x[0],'Menu aplikasi',x[2]]):mod.map((m,i)=>[r.slug+'?m='+i,cap(m),i<3?'Fitur inti':'Pelengkap','Sudah tersedia di '+brand+'.']);
   const st=r.status?r.status.split('|').map(x=>x.trim()).filter(Boolean):g.st,pre=(r.nama.charAt(0)||'A').toUpperCase()+'-';
   const b=Math.max(0,+S.harga||0),pk=[b,Math.round(b*2.5/1000)*1000,b*8];
   const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:PAL[S.palet].d,[st[2]]:'#2e9e5b'}};
@@ -312,7 +312,7 @@ function bangunBaru(){
    nav:{tautan:[['Fitur','fitur'],['Katalog','katalog'],['Harga','harga'],['Tanya jawab','faq']],tombol:['Pesan sekarang','{kontak}']},
    slides:[s1,s2],
    bagian:[
-    {tipe:'angka',item:[{nama:'Modul',icon:P.a[0],isi:String(mod.length),info:'fitur inti'},{nama:'Alur',icon:P.a[1],isi:'3',info:'status bertahap'},{nama:'Server',icon:P.a[2],isi:'0',info:'tanpa database'},{nama:'Ponsel',icon:P.a[3],isi:'390',info:'px, sudah diuji'}]},
+    {tipe:'angka',item:[{nama:'Modul',icon:P.a[0],isi:String(items.length),info:'fitur inti'},{nama:'Alur',icon:P.a[1],isi:'3',info:'status bertahap'},{nama:'Server',icon:P.a[2],isi:'0',info:'tanpa database'},{nama:'Ponsel',icon:P.a[3],isi:'390',info:'px, sudah diuji'}]},
     {tipe:'kartu',id:'fitur',ikonPos:'ka',eyebrow:'Fitur',judul:'Yang Anda dapat di '+brand+'.',kolom:3,item:[
       {ikon:P.f[0],judul:'Data tertata',teks:'Cari, filter, tambah, ubah, dan hapus dalam satu tabel.'},
       {ikon:P.f[1],judul:'Cetak siap pakai',teks:'Dokumen tercetak dengan kop organisasi Anda.'},
