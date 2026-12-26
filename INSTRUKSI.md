@@ -91,6 +91,12 @@ Kelompok saat ini: Acara & Survei; Aset, Lapangan & Lingkungan; Booking & Reserv
 
 Unggah `index.html`, `config.js`, `landing.data.js` ke hosting statis (Netlify, GitHub Pages, cPanel, dll). Tidak ada langkah build. Setelah kit diperbarui, naikkan parameter `?v=` di `index.html` dan `VER` di `preview.html`.
 
+### PWA pada landing hasil pratinjau
+
+`index.html` hasil unduhan memuat `pwa.js` dari kit. Unduh juga `sw.js` (tombol **Unduh sw.js**) dan taruh di folder yang sama dengan `index.html`. `sw.js` tidak bisa ditanam di dalam `index.html`. Tanpa berkas itu halaman tidak bisa dibuka offline. PWA hanya aktif lewat HTTPS atau `localhost`.
+
+Mematikan **PWA** di pratinjau menulis `appInfo.pwa = false`. Unggah ulang `index.html` dan `config.js` agar service worker pengunjung dilepas.
+
 ## 8. Pemecahan masalah
 
 | Gejala | Penyebab dan solusi |

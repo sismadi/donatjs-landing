@@ -99,6 +99,8 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
   <input id="berkasprofil" type="file" accept="image/*">
   <button id="hapusprofil" type="button">Hapus foto profil</button>
 
+  <label><input id="pwa" type="checkbox" checked style="width:auto"> PWA: bisa dipasang di ponsel dan dibuka offline</label>
+
   <label><input id="akar" type="checkbox"> Terbit di akar situs (alamat tanpa /niche/)</label>
 
   <details style="margin:8px 0">
@@ -115,6 +117,7 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
     <button id="salin">Salin tema (JSON)</button>
     <button id="dlcfg">Unduh config.js</button>
     <button id="dlidx">Unduh index.html</button>
+    <button id="dlsw">Unduh sw.js (PWA)</button>
     <button id="dlog">Unduh og.jpg (1200x630)</button>
     <button id="dlseo">Unduh HTML SEO (1 berkas)</button>
     <button id="dlrobots">Unduh robots.txt</button>
@@ -149,6 +152,8 @@ iframe{border:0;background:#fff;height:100%;width:100%;max-width:100%;transition
 <script>
 /* ---- Aturan kurasi: sama dengan generate.js ---- */
 const VER='2026-12-25e', KIT='https://kit.donat.id/';
+const PWAV='2026-12-26a';   /* versi pwa.js di kit */
+const SW="importScripts('"+KIT+"pwa/sw-kit.js');\n";   /* isi sw.js: wajib berkas tersendiri, satu folder dengan index.html */
 const GEN=KIT+'svg/';   /* generator ilustrasi: svg/gen.data.js lalu svg/gen.js dari kit; versi mengikuti VER */
 /* Palet: nilai SAMA dengan style.css (:root = laut; body[data-palet=...] untuk yang lain). c = --pColor, d = --pDarkColor, l = --pLightColor.
    Palet baru di style.css (dan app.js TEMA.palet) = tambah satu entri di PAL dan FONT; selector, gradien, ilustrasi, dan aksen pratinjau ikut. */
@@ -296,6 +301,7 @@ function bangunBaru(){
   const st=r.status?r.status.split('|').map(x=>x.trim()).filter(Boolean):g.st,pre=(r.nama.charAt(0)||'A').toUpperCase()+'-';
   const b=Math.max(0,+S.harga||0),pk=[b,Math.round(b*2.5/1000)*1000,b*8];
   const info={nama:brand,organisasi:brand,deskripsi:kal+'.',prefix:'pv'+r.slug.slice(0,12),warna:{[st[0]]:'#e0a100',[st[1]]:PAL[S.palet].d,[st[2]]:'#2e9e5b'}};
+  if(!$('pwa').checked)info.pwa=false;   /* pwa.js melepas service worker dan cache yang sudah terpasang */
   /* ilustrasi dirender di halaman lewat <img data-gen="slug/varian/mode"> (https://kit.donat.id/svg/gen.js); tanpa raster PNG base64. Foto URL/berkas tetap lewat hero.foto */
   const src=S.foto?{foto:S.foto}:{gen:r.slug+'/'+S.v+'/scene'};
   const slide=(art,pill,judul,teks,tb,x)=>Object.assign({kelas:'v0',art,pill,judul,teks,fotoAlt:'Ilustrasi '+brand,tombol:tb},x||{});
@@ -461,7 +467,10 @@ function indexHtml(o){
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
 <meta name="application-name" content="${e(o.brand)}">
 <meta name="theme-color" content="${warna}">
-<meta property="og:type" content="website">
+${o.info.pwa===false?'':`<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="${e(o.brand)}">
+`}<meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="${e(o.brand)}">
 <meta property="og:title" content="${e(judul)}">
@@ -491,6 +500,8 @@ ${aksenCss()}</head>
 <\!-- config.js = identitas, tema, struktur halaman, dan tabel katalog; wajib setelah dataset.js -->
 <script src="${KIT}dataset.js?v=${VER}" defer><\/script>
 <script src="config.js?v=${av}" defer><\/script>
+<\!-- PWA bersama: manifest dari appInfo dan pendaftaran sw.js; wajib setelah config.js -->
+<script src="${KIT}pwa.js?v=${PWAV}" defer><\/script>
 <script src="${KIT}svg/svg.data.js?v=${VER}" defer><\/script>
 <\!-- Router dan ikon -->
 <script src="${KIT}script.js?v=${VER}" defer><\/script>
@@ -613,9 +624,12 @@ $('berkasprofil').onchange=async e=>{
 };
 $('hapusprofil').onclick=()=>{PROFIL='';render();$('info').textContent='Foto profil dihapus.'};
 $('akar').onchange=render;
+$('pwa').onchange=render;
 $('pasangkarya').onclick=()=>{KARYA=$('karya').value.replace(/\r/g,'');render();$('info').textContent=KARYA.trim()?'Portofolio diterapkan. Unduh ulang config.js atau HTML SEO.':'Portofolio dikosongkan.'};
 $('dlcfg').onclick=()=>unduh('config.js',last.cfg);
-$('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dalam satu folder.'};
+const pesanSw=()=>$('pwa').checked?' Untuk offline, unduh juga sw.js dan taruh di folder yang sama.':'';
+$('dlidx').onclick=()=>{unduh('index.html',indexHtml(last),'text/html');$('info').textContent='index.html diunduh: pasangkan dengan config.js dalam satu folder.'+pesanSw()};
+$('dlsw').onclick=()=>{unduh('sw.js',SW);$('info').textContent='sw.js diunduh: taruh satu folder dengan index.html.'};
 /* robots.txt & sitemap.xml untuk niche yang dipilih; keduanya ditaruh di akar domain */
 const petaSitus=()=>new URL('/sitemap.xml',seoMeta(last).url).href;
 $('dlrobots').onclick=()=>{
@@ -752,7 +766,7 @@ $('dlog').onclick=async()=>{
   catch(e){$('info').textContent='og.jpg gagal: '+e.message}
 };
 $('dlseo').onclick=()=>{
-  try{unduh('index.html',htmlSeo(last),'text/html');$('info').textContent='index.html SEO diunduh: unggah ke '+seoMeta(last).url+' bersama og.jpg.'+(S.foto.startsWith('data:')?' Foto unggahan ikut tertanam (berkas besar); lebih baik pakai URL foto.':'')}
+  try{unduh('index.html',htmlSeo(last),'text/html');$('info').textContent='index.html SEO diunduh: unggah ke '+seoMeta(last).url+' bersama og.jpg.'+pesanSw()+(S.foto.startsWith('data:')?' Foto unggahan ikut tertanam (berkas besar); lebih baik pakai URL foto.':'')}
   catch(e){$('info').textContent='HTML SEO gagal: '+e.message}
 };
 
@@ -876,6 +890,7 @@ function pakaiKonfig(i,info,L,aksen,dat){
   if(i<0)throw new Error('niche tidak dikenali (bukan config.js buatan pratinjau, atau landing.data.js belum dimuat)');
   DASAR=null;
   pulihkan(i,L,!!aksen);
+  $('pwa').checked=info.pwa!==false;
   const a=bangunBaru();
   DASAR={i,uinfo:salinan(info),uland:salinan(L),ainfo:a.info,aland:a.land,aksen,dat};
   isiNiche();segar();
